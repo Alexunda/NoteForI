@@ -70,7 +70,9 @@ function findSmaaTrykflader() {
   const smaa = [];
   for (const el of document.querySelectorAll('a, button, input, select, textarea, summary')) {
     if (el.closest('p, .emne-indhold, .guide-indhold, .fagside-indhold, .vaerktoej-hjaelp') && el.tagName === 'A') continue;
-    const boks = el.getBoundingClientRect();
+    // Et felt inde i en etiket kan også vælges ved at trykke på etiketten, så det er etiketten, der er trykfladen
+    const flade = el.tagName === 'INPUT' && el.closest('label') ? el.closest('label') : el;
+    const boks = flade.getBoundingClientRect();
     if (boks.width === 0 && boks.height === 0) continue;
     if (getComputedStyle(el).visibility === 'hidden') continue;
     if (boks.width < 44 || boks.height < 44) {
