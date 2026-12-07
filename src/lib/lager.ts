@@ -8,6 +8,7 @@ export const NOEGLER = {
   klassetrin: 'gh:v1:klassetrin',
   nedtaelling: 'gh:v1:nedtaelling',
   pensum: 'gh:v2:pensum',
+  lommeregner: 'gh:v1:lommeregner',
 } as const;
 
 /** Nøgler fra tidligere versioner. Data flyttes derfra til de nye nøgler. */
