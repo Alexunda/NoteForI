@@ -1,0 +1,263 @@
+/* Grafværktøjet (src/components/graf/GrafVaerktoej.tsx). Grafen ligger
+   øverst, og felterne og knapperne ligger under den, hvor tommelfingeren
+   når dem. På en bred skærm står de ved siden af grafen. */
+
+.gv {
+  display: grid;
+  /* minmax(0, …), så en bred tabel scroller for sig selv og ikke gør siden bredere */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--afstand-5);
+  margin-top: var(--afstand-5);
+}
+
+@media (min-width: 60rem) {
+  .gv {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  .gv > .graf {
+    grid-row: span 3;
+    position: sticky;
+    top: var(--afstand-4);
+  }
+}
+
+.gv-sektion h2 {
+  margin-top: 0;
+  font-size: var(--skrift-h3);
+}
+
+.gv-note {
+  color: var(--farve-tekst-svag);
+}
+
+.gv-fejl {
+  margin: var(--afstand-1) 0 0;
+  padding: var(--afstand-2) var(--afstand-3);
+  border-left: 4px solid var(--farve-roed);
+  border-radius: var(--radius-s);
+  background: var(--farve-roed-svag);
+}
+
+.gv-felt {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--trykflade);
+  padding: var(--afstand-1) var(--afstand-3);
+  border: 1px solid var(--farve-kant-staerk);
+  border-radius: var(--radius-s);
+  background: var(--farve-flade);
+  color: var(--farve-tekst);
+  font: inherit;
+}
+
+.gv-felt[aria-invalid='true'] {
+  border-color: var(--farve-roed);
+}
+
+/* ---------- Forskrifterne ---------- */
+
+.gv-forskrifter {
+  display: grid;
+  gap: var(--afstand-3);
+  margin: 0 0 var(--afstand-3);
+  padding: 0;
+  list-style: none;
+}
+
+.gv-forskrift-raekke {
+  display: flex;
+  align-items: center;
+  gap: var(--afstand-2);
+}
+
+.gv-streg {
+  flex-shrink: 0;
+}
+
+.gv-forskrift-navn {
+  flex-shrink: 0;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.gv-fjern {
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.gv-fjern .ikon,
+.gv .vaerktoej-knap .ikon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* ---------- Undersøg grafen ---------- */
+
+.gv-valg {
+  margin-bottom: var(--afstand-3);
+}
+
+.gv-valg-etiket {
+  display: block;
+  margin-bottom: var(--afstand-1);
+  color: var(--farve-tekst-svag);
+  font-size: var(--skrift-lille);
+  font-weight: 600;
+}
+
+.gv-valg-knapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afstand-2);
+}
+
+.gv-valg-knap {
+  padding-inline: var(--afstand-3);
+}
+
+.gv-x0 {
+  display: flex;
+  align-items: center;
+  gap: var(--afstand-2);
+  max-width: 16rem;
+  margin-bottom: var(--afstand-3);
+}
+
+.gv-x0 label {
+  flex-shrink: 0;
+  font-style: italic;
+}
+
+.gv-resultat {
+  min-height: 3rem;
+  padding: var(--afstand-3) var(--afstand-4);
+  border: 1px solid var(--farve-kant);
+  border-radius: var(--radius-m);
+  background: var(--farve-flade);
+}
+
+.gv-resultat > :first-child {
+  margin-top: 0;
+}
+
+.gv-resultat > :last-child {
+  margin-bottom: 0;
+}
+
+.gv-resultat-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.gv-resultat-liste li + li {
+  margin-top: var(--afstand-1);
+}
+
+.gv-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--trykflade);
+}
+
+.gv-flere {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--afstand-2);
+  min-height: var(--trykflade);
+  margin-top: var(--afstand-2);
+  cursor: pointer;
+}
+
+.gv-flere input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--farve-accent);
+}
+
+/* ---------- Regression ---------- */
+
+.gv-etiket {
+  display: block;
+  font-weight: 600;
+}
+
+.gv-etiket + .gv-note {
+  margin-top: var(--afstand-1);
+}
+
+.gv-data {
+  min-height: 9rem;
+  margin-bottom: var(--afstand-2);
+  font-variant-numeric: tabular-nums;
+  resize: vertical;
+}
+
+.gv-fejlliste {
+  margin: 0;
+  padding-left: var(--afstand-4);
+}
+
+.gv-model {
+  margin-top: var(--afstand-3);
+}
+
+.gv-modelforskrift {
+  margin-block: var(--afstand-1);
+  font-size: 1.125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.gv-parametre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afstand-1) var(--afstand-4);
+  margin: 0 0 var(--afstand-2);
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.gv-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--afstand-4);
+}
+
+.gv-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--trykflade);
+}
+
+.gv-knapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afstand-2);
+  margin-block: var(--afstand-3);
+}
+
+.gv-afvigelser {
+  margin-top: var(--afstand-3);
+}
+
+.gv-afvigelser summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--trykflade);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Overskrifterne må bryde, så tallene i en bred kolonne ikke gemmer sig uden for skærmen */
+.gv-afvigelser th.tal {
+  white-space: normal;
+  min-width: 6em;
+}

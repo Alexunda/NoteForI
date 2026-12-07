@@ -1,5 +1,58 @@
 ---
-import Pladsholder from '../../components/Pladsholder.astro';
+import Side from '../../layouts/Side.astro';
+import GrafVaerktoej from '../../components/graf/GrafVaerktoej';
+import { findSide } from '../../data/navigation';
+import { url } from '../../lib/sti';
+import '../../styles/vaerktoej.css';
+import '../../styles/graf.css';
+import '../../styles/grafvaerktoej.css';
+
+const side = findSide('/vaerktoejer/graf/');
 ---
 
-<Pladsholder />
+<Side titel={side.navn} beskrivelse={side.beskrivelse}>
+  <h1>{side.navn}</h1>
+  <p class="ingress">Tegn grafer, find nulpunkter, skæringspunkter, maksimum og minimum og tangenter, og lav regression.</p>
+
+  <p class="vaerktoej-oevelse">
+    Grafværktøjet er et øveværktøj. Det erstatter ikke <a href="https://www.geogebra.org/">GeoGebra</a>, som du bruger i
+    matematik. Brug det til at se, hvad der sker med grafen, og øv så det samme i GeoGebra.
+  </p>
+
+  <GrafVaerktoej client:only="preact">
+    <p slot="fallback" class="vaerktoej-henter">Henter grafværktøjet …</p>
+  </GrafVaerktoej>
+  <noscript>
+    <p class="ikke-faerdig">Grafværktøjet virker kun, når JavaScript er slået til i din browser.</p>
+  </noscript>
+
+  <details class="vaerktoej-hjaelp">
+    <summary>Sådan bruger du grafværktøjet</summary>
+    <div class="vaerktoej-hjaelp-indhold">
+      <ul>
+        <li>
+          Skriv forskrifter som i <a href={url('/vaerktoejer/lommeregner/')}>lommeregneren</a>, fx <code>2x + 1</code>,
+          <code>3 · 1,05^x</code> eller <code>sin(x)</code>. Grafen regner vinkler i radianer. Skriv <code>°</code>, hvis
+          du vil regne i grader.
+        </li>
+        <li>
+          Andre bogstaver end x får en skyder, fx a og b i <code>a·x + b</code>. Skriv gange mellem to bogstaver:
+          <code>a·x</code> og ikke <code>ax</code>.
+        </li>
+        <li>Træk i grafen med én finger eller musen for at flytte den. Knib eller brug knapperne for at zoome.</li>
+        <li>
+          Nulpunkter, skæringspunkter og maksimum og minimum findes kun i det udsnit, grafen viser. Flyt eller zoom
+          grafen, hvis du leder efter et punkt, der ikke er med.
+        </li>
+        <li>Svarene er regnet ud tilnærmet, så de sidste decimaler kan være forkerte.</li>
+        <li>
+          Punkter skrives med decimalpunktum, fx <code>(1.41, 0)</code>, så kommaet kan skille x og y. Det gør
+          <a href="https://uvm.dk/media/umtizhv0/251124-vejledning-til-laereplan-i-matematik-a-stx-november-2025-v2.pdf"
+            >vejledningen til matematik A</a
+          > også ved koordinater (s. 37).
+        </li>
+        <li>Det, du skriver, gemmes kun i din browser. Du skal ikke logge ind, og ingen andre kan se det.</li>
+      </ul>
+    </div>
+  </details>
+</Side>

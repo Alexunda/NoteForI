@@ -1,0 +1,252 @@
+/* Lommeregneren (src/components/lommeregner/Lommeregner.tsx). Mobil først:
+   tasterne fylder hele bredden, så de er lette at ramme med tommelfingeren. */
+
+.lr {
+  max-width: 32rem;
+  margin-top: var(--afstand-5);
+}
+
+/* ---------- Grader eller radianer ---------- */
+
+.lr-vinkel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: var(--afstand-4);
+  border: 1px solid var(--farve-kant-staerk);
+  border-radius: var(--radius-rund);
+  overflow: hidden;
+}
+
+.lr-vinkel-knap {
+  min-height: var(--trykflade);
+  padding: var(--afstand-1) var(--afstand-3);
+  border: 0;
+  background: var(--farve-flade);
+  color: var(--farve-tekst);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lr-vinkel-knap + .lr-vinkel-knap {
+  border-left: 1px solid var(--farve-kant-staerk);
+}
+
+.lr-vinkel-knap[aria-pressed='true'] {
+  background: var(--farve-accent);
+  color: var(--farve-paa-accent);
+}
+
+.lr-vinkel-knap:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ---------- Feltet og svaret ---------- */
+
+.lr-etiket {
+  display: block;
+  margin-bottom: var(--afstand-1);
+  font-weight: 600;
+}
+
+.lr-felt {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: var(--afstand-2) var(--afstand-3);
+  border: 1px solid var(--farve-kant-staerk);
+  border-radius: var(--radius-m);
+  background: var(--farve-flade);
+  color: var(--farve-tekst);
+  font: inherit;
+  font-size: 1.25rem;
+}
+
+.lr-felt[aria-invalid='true'] {
+  border-color: var(--farve-roed);
+}
+
+.lr-svar {
+  min-height: 4rem;
+  padding-block: var(--afstand-2);
+}
+
+.lr-svar p {
+  margin: 0;
+}
+
+.lr-resultat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--afstand-2);
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.lr-resultat-foreloebigt {
+  color: var(--farve-tekst-svag);
+  font-weight: 400;
+}
+
+.lr-resultat-tomt {
+  color: var(--farve-tekst-svag);
+  font-size: var(--skrift-broed);
+  font-weight: 400;
+}
+
+.lr-lig {
+  color: var(--farve-tekst-svag);
+}
+
+.lr-enhed {
+  color: var(--farve-tekst-svag);
+  font-size: var(--skrift-broed);
+  font-weight: 400;
+}
+
+.lr-fejl {
+  padding: var(--afstand-2) var(--afstand-3);
+  border-left: 4px solid var(--farve-roed);
+  border-radius: var(--radius-s);
+  background: var(--farve-roed-svag);
+  color: var(--farve-tekst);
+}
+
+/* ---------- Tasterne ---------- */
+
+.lr-taster {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--afstand-2);
+}
+
+.lr-tast {
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0;
+  border: 1px solid var(--farve-kant-staerk);
+  border-radius: var(--radius-m);
+  background: var(--farve-flade);
+  color: var(--farve-tekst);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.lr-tast:hover {
+  border-color: var(--farve-accent);
+  color: var(--farve-accent);
+}
+
+.lr-tast-svag {
+  grid-column: span 2;
+  background: var(--farve-baggrund);
+}
+
+.lr-tast-lig,
+.lr-tast-lig:hover {
+  grid-column: span 2;
+  border-color: var(--farve-accent);
+  background: var(--farve-accent);
+  color: var(--farve-paa-accent);
+  font-size: 1.5rem;
+}
+
+/* ---------- Historikken ---------- */
+
+.lr-historik {
+  margin-top: var(--afstand-6);
+}
+
+.lr-note {
+  color: var(--farve-tekst-svag);
+}
+
+.lr-historik-liste {
+  margin: 0 0 var(--afstand-4);
+  padding: 0;
+  list-style: none;
+}
+
+.lr-post {
+  display: flex;
+  align-items: stretch;
+  gap: var(--afstand-2);
+  padding-block: var(--afstand-1);
+  border-bottom: 1px solid var(--farve-kant);
+}
+
+.lr-post-udtryk {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--trykflade);
+  padding: var(--afstand-1) var(--afstand-2);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--farve-tekst);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lr-post-udtryk:hover {
+  background: var(--farve-accent-svag);
+}
+
+.lr-post-tekst {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.lr-post-svar {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lr-post-brug {
+  flex-shrink: 0;
+  align-self: center;
+  min-width: var(--trykflade);
+  min-height: var(--trykflade);
+  padding: var(--afstand-1) var(--afstand-3);
+  border: 1px solid var(--farve-kant-staerk);
+  border-radius: var(--radius-rund);
+  background: var(--farve-flade);
+  color: var(--farve-tekst);
+  font: inherit;
+  font-size: var(--skrift-lille);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lr-post-brug:hover {
+  border-color: var(--farve-accent);
+  color: var(--farve-accent);
+}
+
+.lr-slet {
+  min-height: var(--trykflade);
+  padding: var(--afstand-1) var(--afstand-4);
+  border: 1px solid var(--farve-kant-staerk);
+  border-radius: var(--radius-rund);
+  background: var(--farve-flade);
+  color: var(--farve-tekst);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lr-slet:hover {
+  border-color: var(--farve-roed);
+  color: var(--farve-roed);
+}
