@@ -368,6 +368,11 @@ function dansk(tal: number): string {
   return String(tal).replace('.', ',').replace(/-/g, '−').replace(/e\+?(−?\d+)/, ' · 10^($1)');
 }
 
+/** En parameter til visning, fx "1,231" eller "−0,25" */
+export function parameterTekst(tal: number, cifre = 4): string {
+  return dansk(kort(tal, cifre));
+}
+
 /** + eller − foran et led, fx " − 3" eller " + 3" */
 function led(tal: number): string {
   return tal < 0 ? ` − ${dansk(-tal)}` : ` + ${dansk(tal)}`;

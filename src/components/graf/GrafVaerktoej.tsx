@@ -4,15 +4,32 @@
 // funktionsværdier og tangenter i det viste udsnit. Alt regnes numerisk
 // (src/lib/graf/analyse.ts), og de fundne punkter markeres på grafen.
 //
-// Forskrifterne gemmes i localStorage under gh:v1:graf.
+// Under det kan man lave regression på data, der er skrevet eller sat ind fra
+// et regneark (src/lib/regression.ts). Datapunkterne og modellen tegnes på
+// grafen, og afvigelserne står i en tabel.
+//
+// Forskrifterne, dataene og den valgte model gemmes i localStorage under
+// gh:v1:graf.
 
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { VAERKTOEJSLINKS, type VaerktoejsLink } from '../../data/vaerktoejslinks';
 import { ekstrema, nulpunkter, skaeringspunkter, tangent, type Funktion } from '../../lib/graf/analyse';
 import { formaterFundet, formaterPunkt } from '../../lib/graf/tal';
 import { fortolk, regnUd, UdtrykFejl, type Forskrift } from '../../lib/graf/udtryk';
 import type { Visning } from '../../lib/graf/visning';
-import { laesGrafvaerktoej, MAKS_FORSKRIFTER, NAVNE } from '../../lib/grafvaerktoej';
+import { laesGrafvaerktoej, MAKS_FORSKRIFTER, MODELTYPER, NAVNE } from '../../lib/grafvaerktoej';
+import {
+  afvigelser,
+  forskrift,
+  laesData,
+  PARAMETERNAVNE,
+  parameterTekst,
+  regression,
+  RegressionFejl,
+  type Afvigelse,
+  type Model,
+  type Modeltype,
+} from '../../lib/regression';
 import { gem, hentJson, NOEGLER } from '../../lib/lager';
 import { url } from '../../lib/sti';
 import { Ikon } from '../pensum/Ikon';
@@ -27,6 +44,39 @@ const OPGAVER: { id: Opgave; navn: string }[] = [
   { id: 'vaerdi', navn: 'Funktionsværdi' },
   { id: 'tangent', navn: 'Tangent' },
 ];
+
+const MODELNAVNE: Record<Modeltype, string> = {
+  lineaer: 'Lineær',
+  eksponentiel: 'Eksponentiel',
+  potens: 'Potens',
+  andengrad: 'Andengrads',
+  sinus: 'Sinus',
+};
+
+/** Modellens form med de navne, formelsamlingen bruger */
+const MODELFORM: Record<Modeltype, string> = {
+  lineaer: 'f(x) = a · x + b',
+  eksponentiel: 'f(x) = b · a^x',
+  potens: 'f(x) = b · x^a',
+  andengrad: 'f(x) = a · x^2 + b · x + c',
+  sinus: 'f(x) = A · sin(ω · x + φ) + d',
+};
+
+const MODELLINKS: Record<Modeltype, VaerktoejsLink[]> = {
+  lineaer: [VAERKTOEJSLINKS.lineaerRegression, VAERKTOEJSLINKS.lineaer],
+  eksponentiel: [VAERKTOEJSLINKS.regressionsmodel, VAERKTOEJSLINKS.eksponentiel],
+  potens: [VAERKTOEJSLINKS.regressionsmodel, VAERKTOEJSLINKS.potens],
+  andengrad: [VAERKTOEJSLINKS.regressionsmodel, VAERKTOEJSLINKS.andengrad],
+  sinus: [VAERKTOEJSLINKS.regressionsmodel, VAERKTOEJSLINKS.harmonisk],
+};
+
+/** Fra mindste til største tal med lidt luft, så punkterne ikke ligger på kanten */
+function spaend(tal: number[]): [number, number] {
+  const min = Math.min(...tal);
+  const max = Math.max(...tal);
+  const luft = (max - min) * 0.15 || Math.max(1, Math.abs(min) * 0.1);
+  return [min - luft, max + luft];
+}
 
 /** Højst så mange punkter vises. Flere betyder, at man skal zoome ind */
 const MAKS_PUNKTER = 20;
@@ -112,10 +162,46 @@ export default function GrafVaerktoej() {
   const [anden, saetAnden] = useState(1);
   const [x0Tekst, saetX0Tekst] = useState('1');
   const [flere, saetFlere] = useState(false);
+  const [data, saetData] = useState(gemt.data);
+  const [modeltype, saetModeltype] = useState<Modeltype>(gemt.model);
+  const [udsnit, saetUdsnit] = useState<{ x: [number, number]; y: [number, number]; nr: number }>({
+    x: [-10, 10],
+    y: [-10, 10],
+    nr: 0,
+  });
+  const [tegnBesked, saetTegnBesked] = useState<string | null>(null);
+  /** Sat, når data er sat ind, så grafen viser dem, når de er læst */
+  const visEfterIndsaetning = useRef(false);
 
   useEffect(() => {
-    gem(NOEGLER.graf, JSON.stringify({ forskrifter, data: gemt.data }));
-  }, [forskrifter]);
+    gem(NOEGLER.graf, JSON.stringify({ forskrifter, data, model: modeltype }));
+  }, [forskrifter, data, modeltype]);
+
+  const laest = useMemo(() => (data.trim() === '' ? null : laesData(data)), [data]);
+  const reg = useMemo<{ model: Model; afvigelser: Afvigelse[] } | { fejl: string } | null>(() => {
+    if (!laest || laest.fejl.length > 0 || laest.punkter.length === 0) return null;
+    try {
+      const model = regression(modeltype, laest.punkter);
+      return { model, afvigelser: afvigelser(model, laest.punkter) };
+    } catch (e) {
+      if (!(e instanceof RegressionFejl)) throw e;
+      return { fejl: e.message };
+    }
+  }, [laest, modeltype]);
+
+  function visData() {
+    if (!laest || laest.punkter.length === 0) return;
+    saetUdsnit((u) => ({
+      x: spaend(laest.punkter.map((p) => p.x)),
+      y: spaend(laest.punkter.map((p) => p.y)),
+      nr: u.nr + 1,
+    }));
+  }
+
+  useEffect(() => {
+    if (visEfterIndsaetning.current && laest && laest.punkter.length > 0) visData();
+    visEfterIndsaetning.current = false;
+  }, [laest]);
 
   const fortolkede = useMemo<Fortolket[]>(
     () =>
@@ -242,8 +328,34 @@ export default function GrafVaerktoej() {
     };
   }, [opgave, valgtId, andenId, x0Tekst, visning, vaerdier, fortolkede, decimaler]);
 
-  const punkter = resultat && 'punkter' in resultat ? resultat.punkter : [];
-  const hjaelpelinjer = resultat && 'hjaelpelinjer' in resultat ? resultat.hjaelpelinjer : [];
+  // Datapunkterne og modellen tegnes sammen med det, der er fundet under "Undersøg grafen"
+  const punkter = useMemo<GrafPunkt[]>(
+    () => [
+      ...(laest?.punkter ?? []).map((p): GrafPunkt => ({ ...p, slags: 'data' })),
+      ...(resultat && 'punkter' in resultat ? resultat.punkter : []),
+    ],
+    [laest, resultat],
+  );
+  const hjaelpelinjer = useMemo<GrafHjaelpelinje[]>(
+    () => [
+      ...(reg && 'model' in reg ? [{ f: reg.model.f, farve: 'tekst' as const, fuld: true }] : []),
+      ...(resultat && 'hjaelpelinjer' in resultat ? resultat.hjaelpelinjer : []),
+    ],
+    [reg, resultat],
+  );
+
+  function tegnModel(model: Model) {
+    const tekst = forskrift(model, 10);
+    const tom = forskrifter.findIndex((f) => f.trim() === '');
+    const plads = tom >= 0 ? tom : forskrifter.length;
+    if (plads >= MAKS_FORSKRIFTER) {
+      saetTegnBesked('Der er allerede fire forskrifter. Fjern en, så der er plads til modellen.');
+      return;
+    }
+    saetForskrifter((liste) => (plads < liste.length ? liste.map((f, j) => (j === plads ? tekst : f)) : [...liste, tekst]));
+    saetValgt(plads);
+    saetTegnBesked(`Modellen står nu som ${NAVNE[plads]}(x) under Forskrifter. Du kan fx finde funktionsværdier med den.`);
+  }
 
   function retForskrift(i: number, tekst: string) {
     saetForskrifter((liste) => liste.map((f, j) => (j === i ? tekst : f)));
@@ -274,6 +386,9 @@ export default function GrafVaerktoej() {
         punkter={punkter}
         hjaelpelinjer={hjaelpelinjer}
         skjulForklaring
+        x={udsnit.x}
+        y={udsnit.y}
+        nulstil={udsnit.nr}
       />
 
       <section class="gv-sektion" aria-labelledby="gv-forskrifter-titel">
@@ -388,6 +503,150 @@ export default function GrafVaerktoej() {
               Vis flere decimaler
             </label>
           </>
+        )}
+      </section>
+
+      <section class="gv-sektion" aria-labelledby="gv-regression-titel">
+        <h2 id="gv-regression-titel">Regression</h2>
+        <label class="gv-etiket" for="gv-data">
+          Data med x og y
+        </label>
+        <p class="gv-note" id="gv-data-hjaelp">
+          Kopiér to kolonner fra et regneark, eller skriv ét punkt pr. linje, fx <code>2010; 12,5</code>.
+        </p>
+        <textarea
+          id="gv-data"
+          class="gv-felt gv-data"
+          rows={6}
+          value={data}
+          spellcheck={false}
+          autocomplete="off"
+          aria-describedby="gv-data-hjaelp"
+          placeholder={'x\ty\n0\t1\n2\t3\n4\t3\n6\t4'}
+          onInput={(e) => {
+            saetData(e.currentTarget.value.slice(0, 20_000));
+            saetTegnBesked(null);
+          }}
+          onPaste={() => {
+            visEfterIndsaetning.current = true;
+          }}
+        />
+        {laest && laest.fejl.length > 0 && (
+          <div class="gv-fejl" role="alert">
+            <ul class="gv-fejlliste">
+              {laest.fejl.slice(0, 5).map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+            {laest.fejl.length > 5 && <p>Og {laest.fejl.length - 5} fejl mere.</p>}
+          </div>
+        )}
+        {laest && laest.fejl.length === 0 && (
+          <p class="gv-note">
+            {laest.punkter.length === 1 ? '1 punkt' : `${laest.punkter.length} punkter`} er læst.{' '}
+            {laest.noter.join(' ')}
+          </p>
+        )}
+
+        <Valg
+          etiket="Model"
+          muligheder={MODELTYPER.map((m) => ({ id: m, navn: MODELNAVNE[m] }))}
+          valgt={modeltype}
+          onValg={(m) => {
+            saetModeltype(m);
+            saetTegnBesked(null);
+          }}
+        />
+
+        {reg && 'fejl' in reg && <p class="gv-fejl">{reg.fejl}</p>}
+        {reg && 'model' in reg && (
+          <div class="gv-resultat gv-model" aria-live="polite">
+            <p class="gv-note">{MODELFORM[modeltype]}</p>
+            <p class="gv-modelforskrift">f(x) = {forskrift(reg.model, flere ? 10 : 4)}</p>
+            <ul class="gv-parametre">
+              {PARAMETERNAVNE[modeltype].map(([noegle, navn]) => (
+                <li key={noegle}>
+                  {navn} = {parameterTekst(reg.model.parametre[noegle], flere ? 10 : 4)}
+                </li>
+              ))}
+            </ul>
+            {modeltype === 'sinus' && <p class="gv-note">ω og φ er i radianer.</p>}
+            {modeltype === 'andengrad' && laest && laest.punkter.some((p) => Math.abs(p.x) >= 100) && (
+              <p class="gv-note">
+                x-værdierne er store, så selv små afrundinger af a, b og c ændrer f(x) meget. Vis flere decimaler, når du
+                regner videre med modellen.
+              </p>
+            )}
+            <p class="gv-links">
+              {MODELLINKS[modeltype].map((link) => (
+                <a href={url(link.sti)} key={link.sti}>
+                  {link.tekst}
+                </a>
+              ))}
+            </p>
+            <div class="gv-knapper">
+              <button type="button" class="vaerktoej-knap" onClick={() => tegnModel(reg.model)}>
+                Brug modellen som forskrift
+              </button>
+              <button type="button" class="vaerktoej-knap" onClick={visData}>
+                Vis dataene på grafen
+              </button>
+            </div>
+            {tegnBesked && <p class="gv-note">{tegnBesked}</p>}
+
+            <details class="gv-afvigelser" open={reg.afvigelser.length <= 12}>
+              <summary>Afvigelser for hvert punkt</summary>
+              <table class="vaerktoej-tabel">
+                <thead>
+                  <tr>
+                    <th scope="col" class="tal">
+                      {laest?.overskrift?.[0] ?? 'x'}
+                    </th>
+                    <th scope="col" class="tal">
+                      {laest?.overskrift?.[1] ?? 'y'} (observeret)
+                    </th>
+                    <th scope="col" class="tal">
+                      Modelværdi
+                    </th>
+                    <th scope="col" class="tal">
+                      Absolut afvigelse
+                    </th>
+                    <th scope="col" class="tal">
+                      Relativ afvigelse
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reg.afvigelser.map((a, i) => (
+                    <tr key={i}>
+                      <td class="tal">{formaterFundet(a.x, decimaler)}</td>
+                      <td class="tal">{formaterFundet(a.y, decimaler)}</td>
+                      <td class="tal">{formaterFundet(a.model, decimaler)}</td>
+                      <td class="tal">{formaterFundet(a.absolut, decimaler)}</td>
+                      <td class="tal">
+                        {Number.isNaN(a.relativ) ? 'ikke defineret' : `${formaterFundet(a.relativ * 100, decimaler)} %`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p class="gv-links">
+                <a href={url(VAERKTOEJSLINKS.modelvaerdi.sti)}>{VAERKTOEJSLINKS.modelvaerdi.tekst}</a>
+                <a href={url(VAERKTOEJSLINKS.absolutAfvigelse.sti)}>{VAERKTOEJSLINKS.absolutAfvigelse.tekst}</a>
+                <a href={url(VAERKTOEJSLINKS.relativAfvigelse.sti)}>{VAERKTOEJSLINKS.relativAfvigelse.tekst}</a>
+              </p>
+            </details>
+
+            <label class="gv-flere">
+              <input type="checkbox" checked={flere} onChange={(e) => saetFlere(e.currentTarget.checked)} />
+              Vis flere decimaler
+            </label>
+          </div>
+        )}
+        {!laest && (
+          <p class="gv-note">
+            Når der er data, tegnes punkterne som prikker på grafen og modellen som en kurve i samme farve som teksten.
+          </p>
         )}
       </section>
     </div>

@@ -43,10 +43,13 @@ export interface GrafPunkt {
   slags: 'markering' | 'data';
 }
 
-/** En tynd, stiplet hjælpelinje, fx en tangent */
+/** En ekstra kurve, fx en tangent (tynd og stiplet) eller en regressionsmodel */
 export interface GrafHjaelpelinje {
   f: (x: number) => number;
-  farve: number;
+  /** Nummeret på farven, som for kurverne, eller "tekst" for tekstfarven */
+  farve: number | 'tekst';
+  /** Fuldt optrukket og lige så tyk som kurverne. Standard: tynd og stiplet */
+  fuld?: boolean;
 }
 
 export interface GrafParameter {
@@ -80,6 +83,8 @@ export interface GrafProps {
   hjaelpelinjer?: GrafHjaelpelinje[];
   /** Skjul listen med forskrifterne under grafen, fx når de står i felter et andet sted */
   skjulForklaring?: boolean;
+  /** Tælles op for at vise udsnittet fra x og y igen, også når de ikke er ændret */
+  nulstil?: number;
 }
 
 /** Kurvernes farver (design tokens) og stregmønstre, så de kan skelnes uden farver */
@@ -118,6 +123,7 @@ export default function Graf({
   punkter = [],
   hjaelpelinjer = [],
   skjulForklaring = false,
+  nulstil = 0,
 }: GrafProps) {
   const start: Visning = { xMin: x[0], xMax: x[1], yMin: y[0], yMax: y[1] };
   const fortolkede = useMemo<Fortolket[]>(
@@ -179,7 +185,7 @@ export default function Graf({
       return;
     }
     skift(start);
-  }, [x[0], x[1], y[0], y[1]]);
+  }, [x[0], x[1], y[0], y[1], nulstil]);
 
   useEffect(() => {
     onVisning?.(visning);
@@ -309,10 +315,10 @@ export default function Graf({
       });
       for (const linje of hjaelpelinjer) {
         kurver.push({
-          stykker: sampel(linje.f, visning, 2),
-          farve: token(FARVER[linje.farve % FARVER.length]),
-          streg: [6, 5],
-          bredde: 1.5,
+          stykker: sampel(linje.f, visning, antal),
+          farve: token(linje.farve === 'tekst' ? '--farve-tekst' : FARVER[linje.farve % FARVER.length]),
+          streg: linje.fuld ? [] : [6, 5],
+          bredde: linje.fuld ? 2.5 : 1.5,
         });
       }
       tegn(ctx, bredde, hoejde, visning, kurver, farver, stil.fontFamily);

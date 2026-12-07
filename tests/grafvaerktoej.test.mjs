@@ -14,10 +14,16 @@ describe('gemte data', () => {
   });
 
   test('gyldige data læses, og der er højst fire forskrifter', () => {
-    const data = laesGrafvaerktoej({ forskrifter: ['x', 2, '', 'x^2', 'sin(x)', 'e^x', 'ln(x)'], data: '1\t2' });
+    const data = laesGrafvaerktoej({
+      forskrifter: ['x', 2, '', 'x^2', 'sin(x)', 'e^x', 'ln(x)'],
+      data: '1\t2',
+      model: 'potens',
+    });
     assert.deepEqual(data.forskrifter, ['x', '', 'x^2', 'sin(x)']);
     assert.equal(data.forskrifter.length, MAKS_FORSKRIFTER);
     assert.equal(data.data, '1\t2');
+    assert.equal(data.model, 'potens');
+    assert.equal(laesGrafvaerktoej({ model: 'logistisk' }).model, 'lineaer');
   });
 
   test('for lang data skæres af', () => {
