@@ -83,9 +83,16 @@ function unikke(tal: number[], afstand: number): number[] {
   return ud;
 }
 
-/** Små afrundingsfejl omkring 0 bliver til 0, så −0,00 ikke vises */
-function rund(x: number, bredde: number): number {
-  return Math.abs(x) < 1e-12 * bredde ? 0 : x;
+/**
+ * Små afrundingsfejl omkring 0 bliver til 0, så fx −0,0000000105 ikke vises.
+ * Halvering finder x meget præcist, men gyldent snit kun med ca. 8 cifre i
+ * forhold til intervallets bredde, så der bruges en større graense til det.
+ */
+const PRAECIS = 1e-12;
+const GYLDENT_SNIT = 1e-7;
+
+function rund(x: number, bredde: number, graense = PRAECIS): number {
+  return Math.abs(x) < graense * bredde ? 0 : x;
 }
 
 /**
@@ -109,7 +116,7 @@ export function nulpunkter(f: Funktion, a: number, b: number, antal = ANTAL): nu
     if (Math.sign(y0) !== Math.sign(y1)) {
       const x = halver(f, xs[i], xs[i + 1], y0);
       // Ved en asymptote bliver |f| større og ikke mindre
-      if (Math.abs(f(x)) < Math.min(Math.abs(y0), Math.abs(y1))) fundne.push(x);
+      if (Math.abs(f(x)) < Math.min(Math.abs(y0), Math.abs(y1))) fundne.push(rund(x, bredde));
     }
   }
   if (ys[antal] === 0) fundne.push(xs[antal]);
@@ -121,10 +128,10 @@ export function nulpunkter(f: Funktion, a: number, b: number, antal = ANTAL): nu
     if (Math.sign(y0) !== Math.sign(y1) || Math.sign(y1) !== Math.sign(y2)) continue;
     if (!(Math.abs(y1) <= Math.abs(y0) && Math.abs(y1) <= Math.abs(y2))) continue;
     const x = stoerst((t) => -Math.abs(f(t)), xs[i - 1], xs[i + 1]);
-    if (Math.abs(f(x)) <= tolerance) fundne.push(x);
+    if (Math.abs(f(x)) <= tolerance) fundne.push(rund(x, bredde, GYLDENT_SNIT));
   }
 
-  return unikke(fundne, bredde * 1e-7).map((x) => rund(x, bredde));
+  return unikke(fundne, bredde * 1e-7);
 }
 
 export interface Punkt {
@@ -169,7 +176,8 @@ export function ekstrema(f: Funktion, a: number, b: number, antal = ANTAL): Ekst
     // Ved en asymptote er den meget højere
     const spring = Math.max(Math.abs(y1 - y0), Math.abs(y1 - y2));
     if (!Number.isFinite(y) || Math.abs(y - y1) > 4 * spring + 1e-12 * Math.abs(y1)) continue;
-    ud.push({ x: rund(x, b - a), y, type });
+    const xRund = rund(x, b - a, GYLDENT_SNIT);
+    ud.push({ x: xRund, y: xRund === x ? y : f(xRund), type });
   }
   // Samme top fundet fra to sider af nettet
   return ud.filter((e, i) => i === 0 || e.x - ud[i - 1].x > (b - a) * 1e-7 || e.type !== ud[i - 1].type);

@@ -12,8 +12,10 @@
 // hint om at bruge to fingre. Med enFinger (grafværktøjet i fase 4) flytter
 // én finger grafen i stedet.
 //
-// Komponenten bruges på emnesiderne via src/components/emne/Graf.astro og
-// skal genbruges i grafværktøjet i fase 4. Logikken ligger i src/lib/graf/.
+// Komponenten bruges på emnesiderne via src/components/emne/Graf.astro og i
+// grafværktøjet (src/components/graf/GrafVaerktoej.tsx), der også styrer
+// skydernes værdier og tegner fundne punkter, tangenter og datapunkter oven
+// på kurverne. Logikken ligger i src/lib/graf/.
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { sampel } from '../../lib/graf/sampling';
@@ -21,13 +23,30 @@ import { decimalerTil, formaterTal } from '../../lib/graf/tal';
 import { fortolk, type Forskrift } from '../../lib/graf/udtryk';
 import { flyt, knib, tilData, traek, zoom, zoomMidt, type Punkt, type Visning } from '../../lib/graf/visning';
 import { Ikon } from '../pensum/Ikon';
-import { tegn, type Farver, type Kurve } from './tegn';
+import { tegn, tegnPrikker, type Farver, type Kurve, type Prik } from './tegn';
 
 export interface GrafFunktion {
   /** Forskriften med dansk skrivemåde, fx "f(x) = b · a^x" */
   forskrift: string;
   /** Forskriften som KaTeX-HTML til forklaringen under grafen. Laves ved build */
   html?: string;
+  /** Nummeret på kurvens farve og stregmønster. Standard: forskriftens plads i listen */
+  farve?: number;
+}
+
+/** Et punkt, der markeres på grafen, fx et nulpunkt, eller et datapunkt */
+export interface GrafPunkt {
+  x: number;
+  y: number;
+  /** Nummeret på farven, som for kurverne. Datapunkter har tekstfarven */
+  farve?: number;
+  slags: 'markering' | 'data';
+}
+
+/** En tynd, stiplet hjælpelinje, fx en tangent */
+export interface GrafHjaelpelinje {
+  f: (x: number) => number;
+  farve: number;
 }
 
 export interface GrafParameter {
@@ -51,11 +70,21 @@ export interface GrafProps {
   y?: [number, number];
   /** Én finger flytter grafen i stedet for at rulle siden. Kun til grafværktøjet */
   enFinger?: boolean;
+  /** Skydernes værdier, når de styres udefra. Mangler en værdi, bruges startværdien */
+  vaerdier?: Record<string, number>;
+  /** Kaldes, når en skyder flyttes, hvis værdierne styres udefra */
+  onVaerdier?: (vaerdier: Record<string, number>) => void;
+  /** Kaldes, når udsnittet ændres */
+  onVisning?: (visning: Visning) => void;
+  punkter?: GrafPunkt[];
+  hjaelpelinjer?: GrafHjaelpelinje[];
+  /** Skjul listen med forskrifterne under grafen, fx når de står i felter et andet sted */
+  skjulForklaring?: boolean;
 }
 
 /** Kurvernes farver (design tokens) og stregmønstre, så de kan skelnes uden farver */
-const FARVER = ['--farve-graf-1', '--farve-graf-2', '--farve-graf-3', '--farve-graf-4'];
-const STREGER = [[], [9, 6], [2, 5], [12, 5, 2, 5]];
+export const FARVER = ['--farve-graf-1', '--farve-graf-2', '--farve-graf-3', '--farve-graf-4'];
+export const STREGER = [[], [9, 6], [2, 5], [12, 5, 2, 5]];
 
 interface Skyder {
   min: number;
@@ -83,6 +112,12 @@ export default function Graf({
   x = [-10, 10],
   y = [-10, 10],
   enFinger = false,
+  vaerdier: styredeVaerdier,
+  onVaerdier,
+  onVisning,
+  punkter = [],
+  hjaelpelinjer = [],
+  skjulForklaring = false,
 }: GrafProps) {
   const start: Visning = { xMin: x[0], xMax: x[1], yMin: y[0], yMax: y[1] };
   const fortolkede = useMemo<Fortolket[]>(
@@ -105,9 +140,19 @@ export default function Graf({
     [navne, parametre],
   );
 
-  const [vaerdier, saetVaerdier] = useState<Record<string, number>>(() =>
+  const [egneVaerdier, saetEgneVaerdier] = useState<Record<string, number>>(() =>
     Object.fromEntries(navne.map((navn) => [navn, skydere[navn].start])),
   );
+  const kilde = styredeVaerdier ?? egneVaerdier;
+  const vaerdier = useMemo(
+    () => Object.fromEntries(navne.map((navn) => [navn, kilde[navn] ?? skydere[navn].start])),
+    [navne, kilde, skydere],
+  );
+  function saetVaerdi(navn: string, vaerdi: number) {
+    const nye = { ...vaerdier, [navn]: vaerdi };
+    if (onVaerdier) onVaerdier(nye);
+    else saetEgneVaerdier(nye);
+  }
   const [visning, saetVisning] = useState(start);
   const [stoerrelse, saetStoerrelse] = useState({ bredde: 0, hoejde: 0 });
   // Tælles op, når temaet skifter, så grafen tegnes igen med de nye farver
@@ -125,6 +170,20 @@ export default function Graf({
     visningNu.current = ny;
     saetVisning(ny);
   }
+
+  // Et nyt udsnit udefra, fx når grafværktøjet viser data fra en regression
+  const forsteGang = useRef(true);
+  useEffect(() => {
+    if (forsteGang.current) {
+      forsteGang.current = false;
+      return;
+    }
+    skift(start);
+  }, [x[0], x[1], y[0], y[1]]);
+
+  useEffect(() => {
+    onVisning?.(visning);
+  }, [visning]);
 
   useEffect(() => {
     const el = laerred.current;
@@ -237,21 +296,36 @@ export default function Graf({
         akse: token('--farve-kant-staerk'),
       };
       const antal = Math.max(200, Math.round(bredde * 1.5));
-      const kurver: Kurve[] = fortolkede.flatMap((f, i) =>
-        f.forskrift
-          ? [
-              {
-                stykker: sampel((t) => f.forskrift.vaerdi(t, vaerdier), visning, antal),
-                farve: token(FARVER[i % FARVER.length]),
-                streg: STREGER[i % STREGER.length],
-              },
-            ]
-          : [],
-      );
+      const kurver: Kurve[] = fortolkede.flatMap((f, i) => {
+        if (!f.forskrift) return [];
+        const nr = funktioner[i].farve ?? i;
+        return [
+          {
+            stykker: sampel((t) => f.forskrift.vaerdi(t, vaerdier), visning, antal),
+            farve: token(FARVER[nr % FARVER.length]),
+            streg: STREGER[nr % STREGER.length],
+          },
+        ];
+      });
+      for (const linje of hjaelpelinjer) {
+        kurver.push({
+          stykker: sampel(linje.f, visning, 2),
+          farve: token(FARVER[linje.farve % FARVER.length]),
+          streg: [6, 5],
+          bredde: 1.5,
+        });
+      }
       tegn(ctx, bredde, hoejde, visning, kurver, farver, stil.fontFamily);
+      const prikker: Prik[] = punkter.map((p) => ({
+        x: p.x,
+        y: p.y,
+        slags: p.slags,
+        farve: p.slags === 'data' ? token('--farve-tekst') : token(FARVER[(p.farve ?? 0) % FARVER.length]),
+      }));
+      tegnPrikker(ctx, bredde, hoejde, visning, prikker, farver);
     });
     return () => cancelAnimationFrame(ramme);
-  }, [visning, vaerdier, stoerrelse, fortolkede, tema]);
+  }, [visning, vaerdier, stoerrelse, fortolkede, tema, punkter, hjaelpelinjer]);
 
   function punkt(haendelse: PointerEvent): Punkt {
     const kasse = laerred.current!.getBoundingClientRect();
@@ -363,6 +437,7 @@ export default function Graf({
             : 'Flyt og zoom med to fingre eller knapperne. Med én finger ruller siden.'}
         </p>
       </div>
+      {!skjulForklaring && (
       <ul class="graf-forklaring">
         {funktioner.map((f, i) => (
           <li>
@@ -372,10 +447,10 @@ export default function Graf({
                 y1="6"
                 x2="29"
                 y2="6"
-                style={{ stroke: `var(${FARVER[i % FARVER.length]})` }}
+                style={{ stroke: `var(${FARVER[(f.farve ?? i) % FARVER.length]})` }}
                 stroke-width="3"
                 stroke-linecap="round"
-                stroke-dasharray={STREGER[i % STREGER.length].join(' ') || undefined}
+                stroke-dasharray={STREGER[(f.farve ?? i) % STREGER.length].join(' ') || undefined}
               />
             </svg>
             {f.html ? <span dangerouslySetInnerHTML={{ __html: f.html }} /> : <span>{f.forskrift}</span>}
@@ -383,6 +458,7 @@ export default function Graf({
           </li>
         ))}
       </ul>
+      )}
       {navne.length > 0 && (
         <div class="graf-parametre">
           {navne.map((navn) => {
@@ -401,9 +477,7 @@ export default function Graf({
                   step={s.trin}
                   value={vaerdier[navn]}
                   aria-valuetext={tekst}
-                  onInput={(haendelse) =>
-                    saetVaerdier({ ...vaerdier, [navn]: Number(haendelse.currentTarget.value) })
-                  }
+                  onInput={(haendelse) => saetVaerdi(navn, Number(haendelse.currentTarget.value))}
                 />
               </div>
             );

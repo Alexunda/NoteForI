@@ -17,6 +17,30 @@ export function formaterTal(tal: number, decimaler = 2): string {
   return tekst === '-0' ? '0' : tekst.replace('-', '−');
 }
 
+/**
+ * Et tal, som grafværktøjet har fundet, med `decimaler` decimaler. Er tallet
+ * så lille, at det ville blive til 0, får det decimaler nok til at vise tre
+ * betydende cifre. Afrundingsstøj under 10⁻¹⁰ bliver til 0.
+ */
+export function formaterFundet(tal: number, decimaler = 2): string {
+  if (Number.isFinite(tal) && Math.abs(tal) < 1e-10) return '0';
+  let antal = decimaler;
+  if (Number.isFinite(tal) && Math.abs(tal) < 10 ** -decimaler) {
+    antal = Math.min(12, Math.ceil(-Math.log10(Math.abs(tal))) + 2);
+  }
+  return formaterTal(tal, antal);
+}
+
+/**
+ * Et punkt som (x, y) med decimalpunktum, fx (1.41, 0). Vejledningen til
+ * matematik A (s. 37) bruger decimalpunktum i koordinater, fordi kommaet ellers
+ * kan misforstås.
+ */
+export function formaterPunkt(x: number, y: number, decimaler = 2): string {
+  const punktum = (tal: number) => formaterFundet(tal, decimaler).replace(',', '.');
+  return `(${punktum(x)}, ${punktum(y)})`;
+}
+
 const BETYDENDE = new Intl.NumberFormat('da-DK', { maximumSignificantDigits: 10, useGrouping: false });
 
 /** Et svar fra lommeregneren delt op i tal og eventuel potens af 10, fx 1,5 · 10^12 */

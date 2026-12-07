@@ -9,6 +9,7 @@ export const NOEGLER = {
   nedtaelling: 'gh:v1:nedtaelling',
   pensum: 'gh:v2:pensum',
   lommeregner: 'gh:v1:lommeregner',
+  graf: 'gh:v1:graf',
 } as const;
 
 /** Nøgler fra tidligere versioner. Data flyttes derfra til de nye nøgler. */

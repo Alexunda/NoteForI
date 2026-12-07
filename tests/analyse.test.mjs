@@ -122,3 +122,12 @@ describe('tangent', () => {
     assert.equal(tangent((x) => 1 / x, 0), null);
   });
 });
+
+describe('afrunding omkring 0', () => {
+  test('et toppunkt og et røringspunkt i 0 ligger præcis i 0, når 0 ikke er i nettet', () => {
+    const [bund] = ekstrema((x) => x * x - 2, -9.7, 10.3);
+    assert.equal(bund.x, 0);
+    assert.equal(bund.y, -2);
+    assert.deepEqual(nulpunkter((x) => x * x, -9.7, 10.3), [0]);
+  });
+});
