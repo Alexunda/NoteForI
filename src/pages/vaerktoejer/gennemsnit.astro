@@ -1,5 +1,83 @@
 ---
-import Pladsholder from '../../components/Pladsholder.astro';
+import Side from '../../layouts/Side.astro';
+import Gennemsnit from '../../components/gennemsnit/Gennemsnit';
+import { findSide } from '../../data/navigation';
+import { url } from '../../lib/sti';
+import '../../styles/vaerktoej.css';
+import '../../styles/fortryd.css';
+import '../../styles/gennemsnit.css';
+
+const side = findSide('/vaerktoejer/gennemsnit/');
+
+// Reglerne er slået op på retsinformation.dk. Se også src/lib/gennemsnit.ts.
+const pb = 'https://www.retsinformation.dk/eli/lta/2026/3';
+const kb = 'https://www.retsinformation.dk/eli/lta/2007/262';
+const gl = 'https://www.retsinformation.dk/eli/lta/2026/624';
 ---
 
-<Pladsholder />
+<Side titel={side.navn} beskrivelse={side.beskrivelse}>
+  <h1>{side.navn}</h1>
+  <p class="ingress">
+    Skriv dine fag og karakterer ind, så regner siden dit eksamensresultat ud med de vægte, der gælder for stx.
+  </p>
+  <p class="vaerktoej-oevelse">
+    Resultatet er vejledende. Det er skolen, der regner dit rigtige resultat ud, og det står på dit eksamensbevis.
+  </p>
+
+  <Gennemsnit client:only="preact">
+    <p slot="fallback" class="vaerktoej-henter">Henter karaktergennemsnittet …</p>
+  </Gennemsnit>
+  <noscript>
+    <p class="ikke-faerdig">Karaktergennemsnittet virker kun, når JavaScript er slået til i din browser.</p>
+  </noscript>
+
+  <details class="vaerktoej-hjaelp">
+    <summary>Sådan regnes det ud</summary>
+    <div class="vaerktoej-hjaelp-indhold">
+      <ul>
+        <li>
+          Karaktererne er 12, 10, 7, 4, 02, 00 og -3 (7-trinsskalaen).
+          <a href={kb}>Karakterbekendtgørelsen § 1</a>
+        </li>
+        <li>
+          Fag på A-niveau har vægten 2, B-niveau 1,5 og C-niveau 1. Studieretningsprojektet (SRP) har vægten 2.
+          <a href={pb}>Prøvebekendtgørelsen § 66, stk. 1</a>
+        </li>
+        <li>
+          Har et fag mere end én karakter, fx en mundtlig og en skriftlig årskarakter og en prøvekarakter, deles fagets
+          vægt ligeligt mellem karaktererne. <a href={pb}>Prøvebekendtgørelsen § 66, stk. 2</a>
+        </li>
+        <li>
+          Grundforløbet slutter med interne prøver i almen sprogforståelse og naturvidenskabeligt grundforløb. De tæller
+          med vægten 0,25. <a href={gl}>Gymnasieloven § 21, stk. 3 og 5</a>,
+          <a href={pb}>prøvebekendtgørelsen § 66, stk. 4</a>
+        </li>
+        <li>
+          Det vægtede gennemsnit er summen af karaktererne ganget med deres vægt, delt med summen af vægtene.
+          <a href={kb}>Karakterbekendtgørelsen § 20, stk. 2</a>
+        </li>
+        <li>
+          Dit foreløbige eksamensresultat er det vægtede gennemsnit af karaktererne på dit eksamensbevis, også
+          årskaraktererne. <a href={pb}>Prøvebekendtgørelsen § 67, stk. 2</a>
+        </li>
+        <li>
+          Du har bestået, hvis det foreløbige eksamensresultat er mindst 2,0. Det kan ikke nås ved at runde op.
+          <a href={kb}>Karakterbekendtgørelsen § 17, stk. 2</a>, <a href={pb}>prøvebekendtgørelsen § 67</a>
+        </li>
+        <li>
+          Har du fem fag på A-niveau, bliver dit eksamensresultat det foreløbige ganget med 1,03. Har du seks eller flere,
+          ganges det med 1,06. Ellers er de to resultater ens. <a href={pb}>Prøvebekendtgørelsen § 68, stk. 1</a>
+        </li>
+        <li>
+          Gennemsnittet regnes med én decimal, men reglerne siger ikke, hvordan der rundes. Derfor viser siden to decimaler.
+          <a href={kb}>Karakterbekendtgørelsen § 18, stk. 2</a>
+        </li>
+      </ul>
+      <p>
+        Reglerne er tjekket 15. december 2026. Læs mere om karakterer og eksamensresultat på
+        <a href={url('/eksamen/#karakterer-og-eksamensresultat')}>siden om eksamen</a>.
+      </p>
+      <p>Dine fag og karakterer gemmes kun i din browser. Du skal ikke logge ind, og ingen andre kan se dem.</p>
+    </div>
+  </details>
+</Side>
