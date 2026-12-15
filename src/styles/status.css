@@ -1,0 +1,31 @@
+/* Statusikonerne (rød, gul og grøn) fra pensumtjeklisten. Bruges også af
+   læseplanen. Komponenten er StatusIkon i src/components/pensum/Ikon.tsx. */
+
+.pensum-statusikon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+}
+
+.pensum-statusikon .ikon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.pensum-statusikon-roed {
+  background: var(--farve-roed-svag);
+  color: var(--farve-roed);
+}
+
+.pensum-statusikon-gul {
+  background: var(--farve-gul-svag);
+  color: var(--farve-gul);
+}
+
+.pensum-statusikon-groen {
+  background: var(--farve-groen-svag);
+  color: var(--farve-groen);
+}
