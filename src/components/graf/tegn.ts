@@ -17,6 +17,17 @@ export interface Kurve {
   farve: string;
   /** Stregmønster til setLineDash, så kurverne kan skelnes uden farver */
   streg: number[];
+  /** Stregens tykkelse i pixels. Standard: 2,5 */
+  bredde?: number;
+}
+
+/** Et punkt, der tegnes oven på kurverne */
+export interface Prik {
+  x: number;
+  y: number;
+  farve: string;
+  /** "markering" er et fundet punkt, fx et nulpunkt. "data" er et datapunkt */
+  slags: 'markering' | 'data';
 }
 
 /** Ca. så mange pixels mellem stregerne på akserne */
@@ -136,10 +147,10 @@ export function tegn(
 
   // Kurverne. Meget store værdier holdes inden for et stykke uden for
   // lærredet, så lærredet ikke skal regne med enorme tal.
-  ctx.lineWidth = 2.5;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   for (const kurve of kurver) {
+    ctx.lineWidth = kurve.bredde ?? 2.5;
     ctx.strokeStyle = kurve.farve;
     ctx.setLineDash(kurve.streg);
     ctx.beginPath();
@@ -154,4 +165,38 @@ export function tegn(
     ctx.stroke();
   }
   ctx.setLineDash([]);
+}
+
+/**
+ * Tegner punkter oven på kurverne. Datapunkter er små og fyldte. Fundne
+ * punkter er større og har en kant i baggrundsfarven, så de kan ses oven på
+ * kurven.
+ */
+export function tegnPrikker(
+  ctx: CanvasRenderingContext2D,
+  bredde: number,
+  hoejde: number,
+  v: Visning,
+  prikker: readonly Prik[],
+  farver: Farver,
+) {
+  ctx.setLineDash([]);
+  for (const prik of prikker) {
+    if (!Number.isFinite(prik.x) || !Number.isFinite(prik.y)) continue;
+    const p = tilSkaerm(v, bredde, hoejde, prik);
+    if (p.x < -10 || p.x > bredde + 10 || p.y < -10 || p.y > hoejde + 10) continue;
+    ctx.beginPath();
+    if (prik.slags === 'data') {
+      ctx.arc(p.x, p.y, 4, 0, 2 * Math.PI);
+      ctx.fillStyle = prik.farve;
+      ctx.fill();
+    } else {
+      ctx.arc(p.x, p.y, 6.5, 0, 2 * Math.PI);
+      ctx.fillStyle = prik.farve;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = farver.flade;
+      ctx.stroke();
+    }
+  }
 }

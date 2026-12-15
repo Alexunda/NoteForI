@@ -1,5 +1,80 @@
 ---
-import Pladsholder from '../../components/Pladsholder.astro';
+import Side from '../../layouts/Side.astro';
+import Lommeregner from '../../components/lommeregner/Lommeregner';
+import { findSide } from '../../data/navigation';
+import { url } from '../../lib/sti';
+import '../../styles/vaerktoej.css';
+import '../../styles/lommeregner.css';
+
+const side = findSide('/vaerktoejer/lommeregner/');
+const logaritmer = url('/fag/matematik/logaritmefunktioner/');
 ---
 
-<Pladsholder />
+<Side titel={side.navn} beskrivelse={side.beskrivelse}>
+  <h1>{side.navn}</h1>
+  <p class="ingress">Regn med decimalkomma, og vælg, om vinkler er i grader eller radianer.</p>
+
+  <p class="vaerktoej-oevelse">
+    Lommeregneren er et øveværktøj. Den erstatter ikke <a href="https://www.geogebra.org/">GeoGebra</a>, som du bruger i
+    matematik. Skrivemåden ligner GeoGebras, så du kan øve den her.
+  </p>
+
+  <Lommeregner client:only="preact">
+    <p slot="fallback" class="vaerktoej-henter">Henter lommeregneren …</p>
+  </Lommeregner>
+  <noscript>
+    <p class="ikke-faerdig">Lommeregneren virker kun, når JavaScript er slået til i din browser.</p>
+  </noscript>
+
+  <details class="vaerktoej-hjaelp">
+    <summary>Sådan skriver du</summary>
+    <div class="vaerktoej-hjaelp-indhold">
+      <ul>
+        <li>Skriv decimaltal med komma: <code>2,5</code>. Punktum virker også: <code>2.5</code>.</li>
+        <li>
+          Brug semikolon mellem tallene i en funktion: <code>nroot(8; 3)</code>. Et komma mellem to tal er et decimalkomma.
+        </li>
+        <li>Gange kan skrives <code>·</code>, <code>*</code> eller et mellemrum, og du kan udelade det: <code>2π</code>.</li>
+        <li>Potenser skrives med <code>^</code>: <code>2^10</code> og <code>10^(-3)</code>.</li>
+      </ul>
+      <table class="vaerktoej-tabel">
+        <caption>Funktionerne</caption>
+        <thead>
+          <tr><th scope="col">Skriv</th><th scope="col">Betyder</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>sqrt(x)</code> eller <code>√(x)</code></td><td>kvadratroden af x</td></tr>
+          <tr><td><code>cbrt(x)</code></td><td>kubikroden (tredjeroden) af x</td></tr>
+          <tr><td><code>nroot(x; n)</code></td><td>den n'te rod af x</td></tr>
+          <tr>
+            <td><code>log(x)</code> eller <code>lg(x)</code></td>
+            <td><a href={`${logaritmer}#begreb-titalslogaritme`}>titalslogaritmen</a> af x</td>
+          </tr>
+          <tr>
+            <td><code>ln(x)</code></td>
+            <td><a href={`${logaritmer}#begreb-naturlig-logaritme`}>den naturlige logaritme</a> af x</td>
+          </tr>
+          <tr><td><code>log(b; x)</code></td><td>logaritmen af x med grundtallet b, fx <code>log(2; 8)</code> = 3</td></tr>
+          <tr><td><code>exp(x)</code> eller <code>e^x</code></td><td>e opløftet i x</td></tr>
+          <tr><td><code>sin(v)</code>, <code>cos(v)</code>, <code>tan(v)</code></td><td>vinklen v i den enhed, du har valgt</td></tr>
+          <tr>
+            <td><code>asin(x)</code>, <code>acos(x)</code>, <code>atan(x)</code></td>
+            <td>vinklen, i den enhed, du har valgt</td>
+          </tr>
+          <tr><td><code>asind(x)</code>, <code>acosd(x)</code>, <code>atand(x)</code></td><td>vinklen i grader</td></tr>
+          <tr><td><code>abs(x)</code></td><td>den numeriske værdi af x</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Skriver du <code>°</code> efter en vinkel, er den altid i grader, fx <code>sin(30°)</code>. Skriver du
+        <code>rad</code>, er den altid i <a href={url('/fag/matematik/retvinklede-trekanter/#begreb-radiantal')}>radianer</a>.
+        Står vinkelenheden ved svaret, afhænger svaret af den.
+      </p>
+      <p>
+        Historikken gemmes kun i din browser. Du skal ikke logge ind, og ingen andre kan se den. Tryk på et regnestykke for at
+        rette i det, eller tryk på "Brug svar" for at regne videre med svaret.
+      </p>
+      <p>Vil du tegne en forskrift med x, så brug <a href={url('/vaerktoejer/graf/')}>grafværktøjet</a>.</p>
+    </div>
+  </details>
+</Side>

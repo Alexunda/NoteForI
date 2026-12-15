@@ -47,7 +47,8 @@ describe('tal på dansk', () => {
 describe('forskrifter', () => {
   test('dansk skrivemåde bliver til math.js-skrivemåde', () => {
     assert.equal(normaliser('2 · 1,05^x'), '2 * 1.05^x');
-    assert.equal(normaliser('log(8; 2) − 3×x'), 'log(8, 2) - 3*x');
+    assert.equal(normaliser('log(2; 8) − 3×x'), 'log(2, 8) - 3*x');
+    assert.equal(normaliser('sin(30°)'), 'sin(30 deg)');
     assert.equal(normaliser('√(x) + π'), 'sqrt(x) + pi');
   });
 
@@ -78,7 +79,7 @@ describe('forskrifter', () => {
   test('log er titalslogaritmen og ln den naturlige logaritme, også inde i hinanden', () => {
     naesten(fortolk('log(100)').vaerdi(0), 2);
     naesten(fortolk('ln(e)').vaerdi(0), 1);
-    naesten(fortolk('log(8; 2)').vaerdi(0), 3);
+    naesten(fortolk('log(2; 8)').vaerdi(0), 3);
     naesten(fortolk('log(ln(e^10))').vaerdi(0), 1);
   });
 

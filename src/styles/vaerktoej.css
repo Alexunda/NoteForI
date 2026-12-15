@@ -1,0 +1,117 @@
+/* Det, lommeregneren og grafværktøjet har til fælles: beskeden om, at de er
+   øveværktøjer, hjælpen og tabellerne. */
+
+.vaerktoej-oevelse {
+  max-width: var(--tekstbredde);
+  padding: var(--afstand-3) var(--afstand-4);
+  border-left: 4px solid var(--farve-accent);
+  border-radius: var(--radius-s);
+  background: var(--farve-flade);
+}
+
+.vaerktoej-henter {
+  color: var(--farve-tekst-svag);
+}
+
+html:not(.js) .vaerktoej-henter {
+  display: none;
+}
+
+.vaerktoej-hjaelp {
+  max-width: var(--tekstbredde);
+  margin-block: var(--afstand-5);
+  border: 1px solid var(--farve-kant);
+  border-radius: var(--radius-m);
+  background: var(--farve-flade);
+}
+
+.vaerktoej-hjaelp summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--trykflade);
+  padding: var(--afstand-2) var(--afstand-4);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vaerktoej-hjaelp-indhold {
+  padding: 0 var(--afstand-4) var(--afstand-2);
+}
+
+.vaerktoej-hjaelp code,
+.vaerktoej-tabel code {
+  font-size: 0.95em;
+  white-space: nowrap;
+}
+
+/* Tabeller kan scrolles vandret på en smal skærm i stedet for at gøre siden bredere */
+.vaerktoej-tabel {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  margin-bottom: var(--afstand-4);
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.vaerktoej-tabel caption {
+  padding-bottom: var(--afstand-2);
+  font-weight: 600;
+  text-align: left;
+}
+
+.vaerktoej-tabel :is(th, td) {
+  padding: var(--afstand-2) var(--afstand-3);
+  border: 1px solid var(--farve-kant);
+  text-align: left;
+  vertical-align: top;
+}
+
+.vaerktoej-tabel th {
+  background: var(--farve-baggrund);
+}
+
+.vaerktoej-tabel td.tal,
+.vaerktoej-tabel th.tal {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* En knap i værktøjerne. Mindst 44 × 44 px */
+.vaerktoej-knap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--afstand-2);
+  min-width: var(--trykflade);
+  min-height: var(--trykflade);
+  padding: var(--afstand-1) var(--afstand-4);
+  border: 1px solid var(--farve-kant-staerk);
+  border-radius: var(--radius-rund);
+  background: var(--farve-flade);
+  color: var(--farve-tekst);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.vaerktoej-knap:hover {
+  border-color: var(--farve-accent);
+  color: var(--farve-accent);
+}
+
+.vaerktoej-knap-primaer,
+.vaerktoej-knap-primaer:hover {
+  border-color: var(--farve-accent);
+  background: var(--farve-accent);
+  color: var(--farve-paa-accent);
+}
+
+.vaerktoej-knap[aria-pressed='true'] {
+  border-color: var(--farve-accent);
+  background: var(--farve-accent);
+  color: var(--farve-paa-accent);
+}
