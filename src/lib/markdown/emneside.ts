@@ -5,6 +5,7 @@
 // - emneAfsnit pakker hvert afsnit (fra en ## overskrift til den næste) ind i
 //   <section data-afsnit="…">, så siden kan give fx "Kort fortalt" sin egen
 //   boks. Rækkefølgen af afsnittene tjekkes af siden (src/lib/emneside.ts).
+//   Studieteknik-siderne bruger det også, så "Kort fortalt" ser ens ud.
 //
 // Importerne slutter på .ts, så testene kan køre filen direkte i Node.
 
@@ -97,5 +98,5 @@ export function emneTjek(ctx: PluginFactoryContext) {
 
 /** Pakker emnesidens afsnit ind i <section>. Skal stå efter KaTeX-pluginnet. */
 export function emneAfsnit(ctx: PluginFactoryContext) {
-  return erEmne(ctx) ? afsnit : null;
+  return erEmne(ctx) || (ctx.fileURL?.pathname ?? '').includes('/src/content/studieteknik/') ? afsnit : null;
 }

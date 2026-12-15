@@ -1,0 +1,16 @@
+---
+// Oversigten over Studieteknik. Siderne står i src/data/navigation.ts og
+// indholdet i src/content/studieteknik/. Siden er kun en liste og kommer
+// derfor ikke i søgningen (src/lib/soegning.ts).
+import Side from '../../layouts/Side.astro';
+import Linkliste from '../../components/Linkliste.astro';
+import { STUDIETEKNIKSIDER, findSide } from '../../data/navigation';
+
+const side = findSide('/studieteknik/');
+---
+
+<Side titel={side.navn} beskrivelse={side.beskrivelse}>
+  <h1>{side.navn}</h1>
+  <p class="ingress">{side.beskrivelse}</p>
+  <Linkliste sider={STUDIETEKNIKSIDER} />
+</Side>

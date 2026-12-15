@@ -1,4 +1,4 @@
-// Interne links på emnesider og fagsider, fx [skriftlige prøver](/eksamen/skriftlig/),
+// Interne links på emnesider, fagsider og studieteknik, fx [skriftlige prøver](/eksamen/skriftlig/),
 // får base-stien foran, så de også virker på GitHub Pages (/NoteForI/…).
 // Eksamensguiderne gør det samme på deres egen måde (src/lib/eksamensguide.ts).
 //
@@ -6,7 +6,7 @@
 
 import { defineMdastPlugin, type PluginFactoryContext } from 'satteri';
 
-const MAPPER = ['/src/content/emner/', '/src/content/fag/'];
+const MAPPER = ['/src/content/emner/', '/src/content/fag/', '/src/content/studieteknik/'];
 
 /** Laver pluginnet til en base-sti, fx '/NoteForI'. */
 export function interneLinks(base: string) {

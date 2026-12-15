@@ -2,7 +2,7 @@
 
 Begreber, som eleven skal kende, men som siden ikke forklarer, fordi ingen tilladt kilde forklarer dem (CLAUDE.md, regel 1). På siden står hvert hul i en `<Hul navn="…" />`-boks med den faste tekst "Det her forklarer siden ikke endnu. Brug dine noter, eller spørg din lærer."
 
-`npm test` tjekker, at tabellen og boksene passer sammen (`tests/huller.test.mjs`). Kolonnen "Fil" er relativ til `src/content/emner/`. Når et hul bliver lukket, så fjern både boksen og rækken.
+`npm test` tjekker, at tabellen og boksene passer sammen (`tests/huller.test.mjs`). Kolonnen "Fil" er relativ til `src/content/emner/`. Studieteknik-siderne står som `studieteknik/<side>.mdx` (`src/content/studieteknik/`). Når et hul bliver lukket, så fjern både boksen og rækken.
 
 ## Huller på siderne
 
@@ -39,6 +39,7 @@ Begreber, som eleven skal kende, men som siden ikke forklarer, fordi ingen tilla
 | `samfundsfag/vaelgeradfaerd.mdx` | Retningsmodellen | Vejledningen (s. 15) nævner nærheds- og retningsmodellen uden at forklare dem. lex.dk: Vælgeradfærd beskriver tanken om nærhed, men ikke retningsmodellen. | 15. december 2026 |
 | `samfundsfag/vaelgeradfaerd.mdx` | Klasseanalyse som teori om vælgeradfærd | Vejledningen (s. 15) nævner klasseanalyse som teori om den socialiserede vælger uden at forklare den. lex.dk forklarer klasser, og at klasse betyder mindre for partivalget end før, men ikke klasseanalyse som teori. | 15. december 2026 |
 | `samfundsfag/vaelgeradfaerd.mdx` | Class voting | Vejledningen (s. 15) nævner class voting som et begreb, eleverne lærer at anvende, uden at forklare det. lex.dk har ingen artikel om class voting. lex.dk: Vælgeradfærd skriver kun, at partivalget siden 1960'erne er blevet mindre bundet af skellet mellem sociale klasser. | 7. december 2026 |
+| `studieteknik/kildehenvisning.mdx` | Henvisningssystemer og opstilling af en litteraturliste | Siden forklarer, hvad en henvisning indeholder (lex.dk: Kildeangivelse), og hvordan man henviser til formler i matematik (vejledningen i matematik, s. 42). Men ingen tilladt kilde forklarer, hvilket henvisningssystem man skal bruge, eller hvordan man stiller en litteraturliste op. Vejledningen i dansk (s. 14 og 24) kræver dokumentation og henvisning, og vejledningen i samfundsfag (s. 35) nævner litteraturliste og noter, men ingen af dem forklarer formen. Siden om SRP (SRP-vejledningen, s. 8 og 20) siger kun, at læseren skal kunne finde kilderne, gerne med sidetal, og at man skal holde sig til ét system. Prøvebekendtgørelsen kræver kun henvisning til eget tidligere bedømt arbejde (§ 25, nr. 4, og § 37, stk. 1). lex.dk: Bibliografi forklarer kun, hvad en bibliografi er, og lex.dk har ingen artikler om kildehenvisning, litteraturhenvisning, litteraturliste eller fodnote. Siden om skrivning bruger fagkonsulentens FAQ og De tre eksamensgenrer (emu.dk) om henvisninger i dansk. De kunne ikke tjekkes, fordi uvm.dk og emu.dk ikke kunne nås. | 15. december 2026 |
 
 ## Egne forklaringer
 

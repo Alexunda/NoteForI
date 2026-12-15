@@ -17,7 +17,14 @@ const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const UDDATA = path.join(DIST, 'pagefind');
 
 /** Sider, der ikke skal i søgningen: fejlsiden, søgesiden og lister over andre sider. */
-const IKKE_SOEGBARE = new Set(['404.html', 'index.html', 'fag/index.html', 'vaerktoejer/index.html', 'soeg/index.html']);
+const IKKE_SOEGBARE = new Set([
+  '404.html',
+  'index.html',
+  'fag/index.html',
+  'vaerktoejer/index.html',
+  'studieteknik/index.html',
+  'soeg/index.html',
+]);
 
 /**
  * Ting, Pagefind ikke skal læse som tekst, ud over dem, der er mærket med
