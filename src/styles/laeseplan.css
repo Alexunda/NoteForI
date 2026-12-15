@@ -1,0 +1,292 @@
+/* Læseplanen (src/components/laeseplan/) */
+
+.lp {
+  max-width: var(--tekstbredde);
+}
+
+.lp-overskrift {
+  margin: var(--afstand-5) 0 var(--afstand-3);
+  font-size: var(--skrift-h3);
+}
+
+.lp-overskrift:focus {
+  outline: none;
+}
+
+.lp-svag,
+.lp-hjaelp {
+  color: var(--farve-tekst-svag);
+}
+
+.lp-hjaelp {
+  margin: var(--afstand-2) 0 0;
+  font-size: var(--skrift-lille);
+}
+
+.lp-knapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afstand-2);
+  margin-top: var(--afstand-4);
+}
+
+/* Formularen */
+.lp-trin {
+  display: grid;
+  gap: var(--afstand-3);
+  margin: 0 0 var(--afstand-4);
+  padding: var(--afstand-3);
+  border: 1px solid var(--farve-kant);
+  border-radius: var(--radius-m);
+  background: var(--farve-flade);
+}
+
+.lp-trin legend {
+  padding: 0 var(--afstand-1);
+  font-weight: 700;
+}
+
+.lp-trin > p {
+  margin: 0;
+}
+
+.lp-felter {
+  display: grid;
+  gap: var(--afstand-3);
+}
+
+@media (min-width: 36rem) {
+  .lp-felter {
+    grid-template-columns: 1fr 12rem;
+  }
+
+  .lp-dato {
+    max-width: 12rem;
+  }
+}
+
+.lp-forloeb {
+  display: grid;
+  gap: var(--afstand-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Afkrydsning: den rigtige boks ligger usynligt over hele rækken */
+.lp-valg,
+.lp-afkrydsning {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--afstand-3);
+  min-height: var(--trykflade);
+  padding: var(--afstand-1) var(--afstand-2);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+}
+
+.lp-valg:hover,
+.lp-afkrydsning:hover {
+  background: var(--farve-accent-svag);
+}
+
+.lp-valg input,
+.lp-afkrydsning input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.lp-valg:has(input:focus-visible),
+.lp-afkrydsning:has(input:focus-visible) {
+  outline: 3px solid var(--farve-accent);
+  outline-offset: -3px;
+}
+
+.lp-boks {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--farve-kant-staerk);
+  border-radius: var(--radius-s);
+  background: var(--farve-flade);
+  color: var(--farve-paa-accent);
+}
+
+.lp-boks .ikon {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: 3;
+  visibility: hidden;
+}
+
+input:checked + .lp-boks {
+  border-color: var(--farve-accent);
+  background: var(--farve-accent);
+}
+
+input:checked + .lp-boks .ikon {
+  visibility: visible;
+}
+
+.lp-afkrydsning {
+  justify-self: start;
+  margin-left: calc(-1 * var(--afstand-2));
+  font-weight: 600;
+}
+
+/* Oversigten */
+.lp-planer {
+  display: grid;
+  gap: var(--afstand-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-plan {
+  padding: var(--afstand-3);
+  border: 1px solid var(--farve-kant);
+  border-radius: var(--radius-m);
+  background: var(--farve-flade);
+}
+
+.lp-plan-navn {
+  margin: 0 0 var(--afstand-1);
+  font-size: var(--skrift-h3);
+  overflow-wrap: anywhere;
+}
+
+.lp-plan-info {
+  margin: 0 0 var(--afstand-1);
+  color: var(--farve-tekst-svag);
+}
+
+.lp-naeste {
+  display: grid;
+  gap: var(--afstand-2);
+  margin-top: var(--afstand-3);
+  padding-top: var(--afstand-3);
+  border-top: 1px solid var(--farve-kant);
+}
+
+.lp-naeste-dato {
+  margin: 0;
+  font-weight: 700;
+}
+
+.lp-plan .lp-knapper {
+  margin-top: var(--afstand-3);
+}
+
+/* Opgaverne på en dag */
+.lp-opgaver {
+  display: grid;
+  gap: var(--afstand-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-opgave {
+  display: flex;
+  align-items: center;
+  gap: var(--afstand-2);
+  overflow-wrap: anywhere;
+}
+
+/* Én plan */
+.lp-plan-visning > p:first-child {
+  margin-top: 0;
+}
+
+.lp-plan-visning .lp-overskrift {
+  overflow-wrap: anywhere;
+}
+
+.lp-bagud {
+  padding: var(--afstand-2) var(--afstand-3);
+  border-left: 4px solid var(--farve-gul);
+  border-radius: var(--radius-s);
+  background: var(--farve-gul-svag);
+}
+
+.lp-dage {
+  display: grid;
+  gap: var(--afstand-2);
+  margin: var(--afstand-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-dag {
+  display: grid;
+  gap: var(--afstand-2);
+  padding: var(--afstand-3);
+  border: 1px solid var(--farve-kant);
+  border-radius: var(--radius-m);
+  background: var(--farve-flade);
+}
+
+.lp-dag p {
+  margin: 0;
+}
+
+.lp-dato {
+  font-weight: 700;
+}
+
+.lp-dato::first-letter {
+  text-transform: uppercase;
+}
+
+.lp-fri {
+  padding-block: var(--afstand-2);
+  border-style: dashed;
+  background: none;
+}
+
+.lp-fri .lp-dato {
+  font-weight: 600;
+}
+
+.lp-idag {
+  border: 2px solid var(--farve-accent);
+}
+
+.lp-idag-maerke {
+  margin-left: var(--afstand-2);
+  padding: 0.1em 0.6em;
+  border-radius: var(--radius-rund);
+  background: var(--farve-accent);
+  color: var(--farve-paa-accent);
+  font-size: var(--skrift-lille);
+}
+
+.lp-forbi:not(.lp-idag) {
+  background: none;
+}
+
+.lp-forbi .lp-dato,
+.lp-forbi .lp-opgave {
+  color: var(--farve-tekst-svag);
+}
+
+.lp-klaret {
+  border-color: var(--farve-groen);
+}
+
+.lp-eksamensdag {
+  border: 2px solid var(--farve-kant-staerk);
+}
+
+.lp-plan-knapper {
+  margin-top: var(--afstand-5);
+}

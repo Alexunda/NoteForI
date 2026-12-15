@@ -1,5 +1,39 @@
 ---
-import Pladsholder from '../../components/Pladsholder.astro';
+import Side from '../../layouts/Side.astro';
+import Nedtaelling from '../../components/nedtaelling/Nedtaelling';
+import { findSide } from '../../data/navigation';
+import { url } from '../../lib/sti';
+import '../../styles/vaerktoej.css';
+import '../../styles/fortryd.css';
+import '../../styles/nedtaelling.css';
+
+const side = findSide('/vaerktoejer/nedtaelling/');
 ---
 
-<Pladsholder />
+<Side titel={side.navn} beskrivelse={side.beskrivelse}>
+  <h1>{side.navn}</h1>
+  <p class="ingress">
+    Skriv dine eksamener ind, så kan du se, hvor mange dage der er tilbage. Datoerne finder du i skolens system, fx Lectio.
+  </p>
+
+  <Nedtaelling client:only="preact">
+    <p slot="fallback" class="vaerktoej-henter">Henter nedtællingen …</p>
+  </Nedtaelling>
+  <noscript>
+    <p class="ikke-faerdig">Nedtællingen virker kun, når JavaScript er slået til i din browser.</p>
+  </noscript>
+
+  <details class="vaerktoej-hjaelp">
+    <summary>Sådan virker det</summary>
+    <div class="vaerktoej-hjaelp-indhold">
+      <ul>
+        <li>Eksamenerne gemmes kun i din browser. Du skal ikke logge ind, og ingen andre kan se dem.</li>
+        <li>Den næste eksamen står også på <a href={url('/')}>forsiden</a>.</li>
+        <li>
+          Vil du fordele din repetition over dagene frem til en eksamen, så brug
+          <a href={url('/vaerktoejer/laeseplan/')}>læseplanen</a>.
+        </li>
+      </ul>
+    </div>
+  </details>
+</Side>

@@ -1,0 +1,131 @@
+/* Timeren (src/components/timer/Timer.tsx) */
+
+.tm {
+  max-width: var(--tekstbredde);
+}
+
+.tm-ur {
+  padding: var(--afstand-5) var(--afstand-4);
+  border: 2px solid var(--farve-accent);
+  border-radius: var(--radius-l);
+  background: var(--farve-flade);
+  text-align: center;
+}
+
+.tm-pause .tm-ur {
+  border-color: var(--farve-groen);
+}
+
+.tm-fase {
+  margin: 0;
+  color: var(--farve-accent);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tm-pause .tm-fase {
+  color: var(--farve-groen);
+}
+
+.tm-tid {
+  margin: var(--afstand-1) 0 var(--afstand-3);
+  font-size: clamp(3.5rem, 18vw, 5.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.tm-bjaelke {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-rund);
+  background: var(--farve-accent-svag);
+}
+
+.tm-pause .tm-bjaelke {
+  background: var(--farve-groen-svag);
+}
+
+.tm-bjaelke-fyld {
+  height: 100%;
+  background: var(--farve-accent);
+}
+
+.tm-pause .tm-bjaelke-fyld {
+  background: var(--farve-groen);
+}
+
+.tm-knapper {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--afstand-2);
+  margin-top: var(--afstand-4);
+}
+
+.tm-start {
+  min-width: 8rem;
+}
+
+.tm-knapper .vaerktoej-knap:disabled {
+  border-color: var(--farve-kant);
+  color: var(--farve-tekst-svag);
+  cursor: default;
+}
+
+.tm-besked {
+  margin: var(--afstand-3) 0 0;
+  font-weight: 600;
+}
+
+.tm-besked:empty {
+  margin: 0;
+}
+
+.tm-blokke {
+  margin-top: var(--afstand-3);
+  color: var(--farve-tekst-svag);
+}
+
+.tm-indstillinger {
+  margin: var(--afstand-5) 0 0;
+  padding: var(--afstand-3) var(--afstand-4) var(--afstand-4);
+  border: 1px solid var(--farve-kant);
+  border-radius: var(--radius-m);
+}
+
+.tm-indstillinger legend {
+  padding: 0 var(--afstand-2);
+  font-weight: 600;
+}
+
+.tm-felter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--afstand-3);
+}
+
+.tm-lyd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--afstand-2);
+  margin-top: var(--afstand-3);
+}
+
+/* Hele etiketten er trykfladen, så den er mindst 44 px høj */
+.tm-afkryds {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--afstand-2);
+  min-height: var(--trykflade);
+  cursor: pointer;
+}
+
+.tm-afkryds input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--farve-accent);
+}

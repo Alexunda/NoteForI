@@ -1,5 +1,73 @@
 ---
-import Pladsholder from '../../components/Pladsholder.astro';
+import Side from '../../layouts/Side.astro';
+import Flashcards, { type IndbyggetDaek } from '../../components/flashcards/Flashcards';
+import { findSide } from '../../data/navigation';
+import { FAG_IDER, FAG_NAVNE } from '../../data/fag';
+import { hentFlashcards } from '../../lib/emner';
+import { INTERVAL } from '../../lib/flashcards';
+import { url } from '../../lib/sti';
+import 'katex/dist/katex.min.css';
+import '../../styles/vaerktoej.css';
+import '../../styles/fortryd.css';
+import '../../styles/flashcards.css';
+
+const side = findSide('/vaerktoejer/flashcards/');
+
+// Oversigten får kun navne og antal. Selve kortene hentes fra
+// /data/begreber/<fag>.json, når man vil øve et fag.
+const alle = await hentFlashcards();
+const daek: IndbyggetDaek[] = FAG_IDER.flatMap((fag) => {
+  const kort = alle.filter((k) => k.fag === fag);
+  if (kort.length === 0) return [];
+  const emner = new Map<string, { id: string; navn: string; ialt: number }>();
+  for (const k of kort) {
+    const emne = k.id.slice(0, k.id.indexOf('#'));
+    // Oversigten tæller kortene i et fag ud fra starten af id'et
+    if (!emne.startsWith(`${fag}/`)) throw new Error(`Begrebet ${k.id} ligger ikke i mappen for ${fag}.`);
+    const et = emner.get(emne) ?? { id: emne, navn: k.emne, ialt: 0 };
+    et.ialt += 1;
+    emner.set(emne, et);
+  }
+  return [{ fag, navn: FAG_NAVNE[fag], ialt: kort.length, data: url(`/data/begreber/${fag}.json`), emner: [...emner.values()] }];
+});
+
+const dage = Object.values(INTERVAL);
+const dageTekst = `${dage.slice(0, -1).join(', ')} og ${dage.at(-1)}`;
 ---
 
-<Pladsholder />
+<Side titel={side.navn} beskrivelse={side.beskrivelse}>
+  <h1>{side.navn}</h1>
+  <p class="ingress">
+    Øv begreberne fra emnesiderne, eller lav dine egne kort. De kort, du har svært ved, kommer oftere igen.
+  </p>
+
+  <Flashcards client:only="preact" daek={daek}>
+    <p slot="fallback" class="vaerktoej-henter">Henter flashcards …</p>
+  </Flashcards>
+  <noscript>
+    <p class="ikke-faerdig">Flashcards virker kun, når JavaScript er slået til i din browser.</p>
+  </noscript>
+
+  <details class="vaerktoej-hjaelp">
+    <summary>Sådan virker det</summary>
+    <div class="vaerktoej-hjaelp-indhold">
+      <p>
+        Kortene ligger i fem bokse. Alle kort starter i boks 1. Kan du et kort, flytter det én boks op. Kan du det ikke,
+        ryger det tilbage i boks 1. Det kaldes Leitner-systemet.
+      </p>
+      <p>
+        Jo højere boks, jo længere går der, før kortet kommer igen. Her er det {dageTekst} dage for boks 1 til 5. Det er
+        siden, der har valgt de tal. Øver du lidt hver dag, bruger du mest tid på de kort, du ikke kan endnu.
+      </p>
+      <p>
+        En runde har først de kort, der er klar i dag, og så op til 10 nye. Kan du ikke et kort, kommer det igen sidst i
+        runden.
+      </p>
+      <p>
+        Begreberne kommer fra <a href={url('/fag/')}>emnesiderne</a>. Er en emneside ikke gennemlæst endnu, står det på
+        kortet. Så skal du tjekke forklaringen med dine noter.
+      </p>
+      <p>Dine egne kort og dit fremskridt gemmes kun i din browser. Du skal ikke logge ind, og ingen andre kan se dem.</p>
+    </div>
+  </details>
+</Side>

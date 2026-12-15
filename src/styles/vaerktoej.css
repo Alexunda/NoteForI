@@ -115,3 +115,42 @@ html:not(.js) .vaerktoej-henter {
   background: var(--farve-accent);
   color: var(--farve-paa-accent);
 }
+
+/* Felter i værktøjernes formularer */
+.vaerktoej-felt label {
+  display: block;
+  margin-bottom: var(--afstand-1);
+  font-weight: 600;
+}
+
+.vaerktoej-input {
+  width: 100%;
+  min-height: var(--trykflade);
+  padding: var(--afstand-2) var(--afstand-3);
+  border: 1px solid var(--farve-kant-staerk);
+  border-radius: var(--radius-m);
+  background: var(--farve-flade);
+  color: var(--farve-tekst);
+  font: inherit;
+}
+
+.vaerktoej-input::placeholder {
+  color: var(--farve-tekst-svag);
+  opacity: 1;
+}
+
+.vaerktoej-input[aria-invalid='true'] {
+  border-color: var(--farve-roed);
+}
+
+.vaerktoej-fejl {
+  margin: var(--afstand-1) 0 0;
+  color: var(--farve-roed);
+  font-weight: 600;
+}
+
+/* En kort note, fx når browseren ikke vil gemme */
+.vaerktoej-note {
+  max-width: var(--tekstbredde);
+  color: var(--farve-tekst-svag);
+}

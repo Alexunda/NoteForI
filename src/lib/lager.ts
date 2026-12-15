@@ -10,6 +10,10 @@ export const NOEGLER = {
   pensum: 'gh:v2:pensum',
   lommeregner: 'gh:v1:lommeregner',
   graf: 'gh:v1:graf',
+  timer: 'gh:v1:timer',
+  gennemsnit: 'gh:v1:gennemsnit',
+  flashcards: 'gh:v1:flashcards',
+  laeseplan: 'gh:v1:laeseplan',
 } as const;
 
 /** Nøgler fra tidligere versioner. Data flyttes derfra til de nye nøgler. */

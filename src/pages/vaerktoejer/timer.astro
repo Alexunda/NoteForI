@@ -1,5 +1,47 @@
 ---
-import Pladsholder from '../../components/Pladsholder.astro';
+import Side from '../../layouts/Side.astro';
+import Timer from '../../components/timer/Timer';
+import { findSide } from '../../data/navigation';
+import { url } from '../../lib/sti';
+import '../../styles/vaerktoej.css';
+import '../../styles/timer.css';
+
+const side = findSide('/vaerktoejer/timer/');
 ---
 
-<Pladsholder />
+<Side titel={side.navn} beskrivelse={side.beskrivelse}>
+  <h1>{side.navn}</h1>
+  <p class="ingress">
+    Læs koncentreret i en fast blok, og hold så en kort pause. Som standard er det 25 minutters læsning og 5 minutters
+    pause, men du kan selv vælge tiderne.
+  </p>
+
+  <Timer client:only="preact">
+    <p slot="fallback" class="vaerktoej-henter">Henter timeren …</p>
+  </Timer>
+  <noscript>
+    <p class="ikke-faerdig">Timeren virker kun, når JavaScript er slået til i din browser.</p>
+  </noscript>
+
+  <details class="vaerktoej-hjaelp">
+    <summary>Sådan virker det</summary>
+    <div class="vaerktoej-hjaelp-indhold">
+      <ul>
+        <li>Når læseblokken er slut, starter pausen af sig selv. Når pausen er slut, venter timeren på, at du starter igen.</li>
+        <li>
+          Tiden går videre, selv om du skifter fane eller lukker siden. Åbner du siden igen, kan du se, hvor langt timeren
+          er nået. Mens den kører, står tiden også i fanens titel.
+        </li>
+        <li>
+          Lyden kommer, når tiden er gået, også når fanen ligger i baggrunden på en computer. På en telefon kan lyden
+          udeblive, når skærmen er låst, eller browseren ligger i baggrunden.
+        </li>
+        <li>Indstillingerne gemmes kun i din browser.</li>
+        <li>
+          Vil du holde styr på, hvad du skal nå, så brug <a href={url('/vaerktoejer/pensum/')}>pensumtjeklisten</a> og
+          <a href={url('/vaerktoejer/laeseplan/')}>læseplanen</a>.
+        </li>
+      </ul>
+    </div>
+  </details>
+</Side>

@@ -1,5 +1,52 @@
 ---
-import Pladsholder from '../../components/Pladsholder.astro';
+import Side from '../../layouts/Side.astro';
+import Laeseplan from '../../components/laeseplan/Laeseplan';
+import { findSide } from '../../data/navigation';
+import { url } from '../../lib/sti';
+import '../../styles/vaerktoej.css';
+import '../../styles/fortryd.css';
+import '../../styles/status.css';
+import '../../styles/laeseplan.css';
+
+const side = findSide('/vaerktoejer/laeseplan/');
+const links = { nedtaelling: url('/vaerktoejer/nedtaelling/'), pensum: url('/vaerktoejer/pensum/') };
 ---
 
-<Pladsholder />
+<Side titel={side.navn} beskrivelse={side.beskrivelse}>
+  <h1>{side.navn}</h1>
+  <p class="ingress">
+    Vælg en eksamen og de forløb, du skal repetere. Så fordeler siden dem over dagene frem til eksamen.
+  </p>
+
+  <Laeseplan client:only="preact" links={links}>
+    <p slot="fallback" class="vaerktoej-henter">Henter læseplanen …</p>
+  </Laeseplan>
+  <noscript>
+    <p class="ikke-faerdig">Læseplanen virker kun, når JavaScript er slået til i din browser.</p>
+  </noscript>
+
+  <details class="vaerktoej-hjaelp">
+    <summary>Sådan laver siden planen</summary>
+    <div class="vaerktoej-hjaelp-indhold">
+      <ul>
+        <li>
+          Forløbene kommer fra din <a href={links.pensum}>pensumtjekliste</a>, og eksamenerne fra
+          <a href={links.nedtaelling}>nedtællingen</a>.
+        </li>
+        <li>
+          De forløb, du ikke er i gang med, kommer først. Så kommer dem, du er i gang med, og til sidst dem, der er klar.
+        </li>
+        <li>
+          Er der dage nok, kommer de forløb, du ikke er klar med, igen én gang til sidst, og dagen før eksamen er sat af
+          til et overblik. Er der flere forløb end dage, kommer der flere på samme dag.
+        </li>
+        <li>Det er siden, der har valgt den måde at fordele på. Du kan sagtens bytte rundt på dagene selv.</li>
+        <li>
+          Planen ændrer sig ikke af sig selv. Kommer du bagud, eller har du krydset flere punkter af i
+          pensumtjeklisten, så tryk på "Lav planen igen fra i dag".
+        </li>
+      </ul>
+      <p>Dine planer gemmes kun i din browser. Du skal ikke logge ind, og ingen andre kan se dem.</p>
+    </div>
+  </details>
+</Side>

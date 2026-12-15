@@ -127,6 +127,15 @@ Den procent, en størrelse vokser med pr. periode, skrevet som $r$. [læreplanen
     assert.match(html, /<span class="kilde">\(<a href="https:\/\/uvm.dk\/laereplan.pdf">/);
   });
 
+  test('interne links i forklaringen virker uden for emnesiden', () => {
+    const markdown = 'Se [andet emne](/fag/matematik/procent/#begreb-rente), [samme side](#begreb-vaekstrate) og [lex.dk](https://lex.dk/x).';
+    const side = '/NoteForI/fag/matematik/eksponentielle-funktioner/';
+    const html = forklaringTilHtml(markdown, emneFil, kilder, { base: '/NoteForI/', side });
+    assert.match(html, /href="\/NoteForI\/fag\/matematik\/procent\/#begreb-rente"/);
+    assert.match(html, /href="\/NoteForI\/fag\/matematik\/eksponentielle-funktioner\/#begreb-vaekstrate"/);
+    assert.match(html, /href="https:\/\/lex.dk\/x"/);
+  });
+
   test('to begreber med samme navn på én side stopper buildet', () => {
     assert.throws(() => udtraekBegreber(`${kilde}\n<Begreb navn="Vækstrate">\n\nIgen\n\n</Begreb>\n`), /to gange/);
   });

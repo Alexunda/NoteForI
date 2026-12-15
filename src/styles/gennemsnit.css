@@ -1,0 +1,165 @@
+/* Karaktergennemsnittet (src/components/gennemsnit/Gennemsnit.tsx) */
+
+.gs {
+  max-width: var(--tekstbredde);
+}
+
+.gs-overskrift {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--afstand-2);
+  margin: var(--afstand-5) 0 var(--afstand-3);
+  font-size: var(--skrift-h3);
+}
+
+.gs-tom {
+  color: var(--farve-tekst-svag);
+}
+
+.gs-liste {
+  display: grid;
+  gap: var(--afstand-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gs-fag {
+  display: grid;
+  gap: var(--afstand-3);
+  padding: var(--afstand-3);
+  border: 1px solid var(--farve-kant);
+  border-radius: var(--radius-m);
+  background: var(--farve-flade);
+}
+
+.gs-fag-top {
+  display: grid;
+  gap: var(--afstand-3);
+}
+
+@media (min-width: 36rem) {
+  .gs-fag-top {
+    grid-template-columns: 1fr 13rem;
+  }
+}
+
+.gs-karakterer {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.gs-karakterer legend {
+  margin-bottom: var(--afstand-1);
+  padding: 0;
+  font-weight: 600;
+}
+
+.gs-karakter-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afstand-2);
+}
+
+.gs-karakter {
+  display: flex;
+  gap: var(--afstand-1);
+}
+
+.gs-karakter select {
+  width: 5.5rem;
+}
+
+.gs-fjern {
+  padding-inline: var(--afstand-2);
+  font-size: 1.25rem;
+}
+
+.gs-slet {
+  justify-self: start;
+}
+
+.gs-knapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afstand-2);
+  margin-top: var(--afstand-4);
+}
+
+.gs-knapper .vaerktoej-knap:disabled {
+  border-color: var(--farve-kant);
+  background: var(--farve-flade);
+  color: var(--farve-tekst-svag);
+  cursor: default;
+}
+
+.gs-besked {
+  margin: var(--afstand-2) 0 0;
+  color: var(--farve-tekst-svag);
+}
+
+.gs-besked:empty {
+  margin: 0;
+}
+
+.gs-resultat {
+  margin-top: var(--afstand-5);
+  padding: var(--afstand-2) var(--afstand-4) var(--afstand-3);
+  border: 2px solid var(--farve-accent);
+  border-radius: var(--radius-l);
+  background: var(--farve-flade);
+}
+
+.gs-resultat .gs-overskrift {
+  margin-top: var(--afstand-3);
+}
+
+.gs-vejledende {
+  padding: 0.1em 0.6em;
+  border-radius: var(--radius-rund);
+  background: var(--farve-gul-svag);
+  color: var(--farve-tekst);
+  font-size: var(--skrift-lille);
+  font-weight: 600;
+}
+
+.gs-tal {
+  display: grid;
+  gap: var(--afstand-3);
+  margin: 0 0 var(--afstand-3);
+}
+
+@media (min-width: 36rem) {
+  .gs-tal {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.gs-tal dt {
+  color: var(--farve-tekst-svag);
+}
+
+.gs-tal dd {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.gs-bestaaet,
+.gs-ikke-bestaaet {
+  padding-left: var(--afstand-3);
+  border-left: 4px solid var(--farve-groen);
+  font-weight: 600;
+}
+
+.gs-ikke-bestaaet {
+  border-left-color: var(--farve-roed);
+}
+
+.gs-ryd {
+  margin-top: var(--afstand-4);
+}
