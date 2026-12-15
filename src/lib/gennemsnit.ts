@@ -4,9 +4,10 @@
 // - 7-trinsskalaen: 12, 10, 7, 4, 02, 00 og -3. Karakterbekendtgørelsen
 //   (BEK nr. 262 af 20. marts 2007) § 1.
 // - Vægte: A-niveau 2, B-niveau 1,5, C-niveau 1 og SRP 2. Har et fag mere end
-//   én karakter, deles vægten ligeligt mellem karaktererne. De afsluttende,
-//   interne prøver i grundforløbet tæller med vægten 0,25.
-//   Prøvebekendtgørelsen (BEK nr. 3 af 5. januar 2026) § 66, stk. 1, 2 og 4.
+//   én karakter, deles vægten ligeligt mellem karaktererne. På de treårige
+//   uddannelser tæller hver afsluttende, intern prøve i grundforløbet med
+//   vægten 0,25. Prøvebekendtgørelsen (BEK nr. 3 af 5. januar 2026) § 66,
+//   stk. 1, 2 og 4.
 //   Prøverne i stx er almen sprogforståelse og naturvidenskabeligt
 //   grundforløb. Gymnasieloven (LBK nr. 624 af 18. juni 2026) § 21, stk. 3
 //   og 5.
@@ -14,14 +15,25 @@
 //   med summen af vægtene. Karakterbekendtgørelsen § 20, stk. 2.
 // - Foreløbigt eksamensresultat: det vægtede gennemsnit af karaktererne på
 //   beviset, også årskaraktererne. Prøvebekendtgørelsen § 67, stk. 2.
-// - Bestået: mindst 2,0, og det kan ikke nås ved afrunding.
-//   Karakterbekendtgørelsen § 17, stk. 2, og prøvebekendtgørelsen § 67.
+// - For at bestå skal det foreløbige eksamensresultat være mindst 2,0, og det
+//   kan ikke nås ved afrunding. Karakterbekendtgørelsen § 17, stk. 2, og
+//   prøvebekendtgørelsen § 67, stk. 1. Der er flere krav (fx "Bestået" ved
+//   prøver, der bedømmes bestået/ikke bestået), som værktøjet ikke tjekker.
 // - Eksamensresultat: det foreløbige ganget med 1,03 ved fem fag på A-niveau
 //   og med 1,06 ved seks eller flere. Prøvebekendtgørelsen § 68, stk. 1.
+// - Kun karaktererne på beviset tæller. Er der flere prøver i samme fag og på
+//   samme niveau, kommer som regel kun den højeste karakter med, og en
+//   prøvekarakter på et lavere niveau kommer ikke med, hvis man senere tager
+//   prøve på et højere niveau. Prøvebekendtgørelsen § 65, stk. 1 og 2. Er der
+//   flere afsluttende standpunktskarakterer i samme fag og på samme niveau,
+//   tæller den fra terminen med den seneste prøve. Prøvebekendtgørelsen § 58,
+//   nr. 1. Værktøjet tjekker ikke det, så eleven skal selv kun skrive de
+//   karakterer ind, der kommer på beviset.
 //
 // Karakterbekendtgørelsen § 18, stk. 2, siger, at gennemsnittet regnes med
 // én decimal, men ikke, hvordan der rundes. Derfor viser værktøjet to
-// decimaler og runder ikke selv.
+// decimaler, og resten skæres af. Så vises fx 1,996 som 1,99 og ikke som
+// 2,00, for 2,0 kan ikke nås ved afrunding (§ 17, stk. 2).
 //
 // Funktionerne er rene, så de kan testes med `npm test`.
 
@@ -59,7 +71,12 @@ export interface GennemsnitData {
   fag: Fag[];
 }
 
-/** SRP og prøverne i grundforløbet har kun én karakter */
+/**
+ * SRP og prøverne i grundforløbet har kun én karakter. SRP: læreplanen for
+ * studieretningsprojektet, pkt. 4.4 (se src/content/eksamen/srp.md). Prøverne
+ * i grundforløbet: prøvebekendtgørelsen § 66, stk. 4 ("Karakteren for en
+ * afsluttende, intern prøve").
+ */
 export function maksKarakterer(slags: Slags): number {
   return slags === 'SRP' || slags === 'GF' ? 1 : MAKS_KARAKTERER;
 }
@@ -75,9 +92,15 @@ export function karakterTekst(karakter: Karakter): string {
   return String(karakter);
 }
 
-/** Et tal med komma og et fast antal decimaler, fx "7,46" */
+/**
+ * Et tal med komma og et fast antal decimaler, fx "7,46". Resten skæres af
+ * (der rundes ned), så tallet aldrig ser større ud, end det er.
+ */
 export function talTekst(tal: number, decimaler = 2): string {
-  const tekst = tal.toFixed(decimaler).replace('.', ',');
+  const faktor = 10 ** decimaler;
+  // Den lille ekstra værdi tager højde for regnefejl, fx 7,46 gemt som 7,4599999…
+  const afskaaret = Math.floor(tal * faktor + 1e-9) / faktor;
+  const tekst = afskaaret.toFixed(decimaler).replace('.', ',');
   return tekst === `-${(0).toFixed(decimaler).replace('.', ',')}` ? tekst.slice(1) : tekst;
 }
 

@@ -21,7 +21,11 @@ const gl = 'https://www.retsinformation.dk/eli/lta/2026/624';
     Skriv dine fag og karakterer ind, så regner siden dit eksamensresultat ud med de vægte, der gælder for stx.
   </p>
   <p class="vaerktoej-oevelse">
-    Resultatet er vejledende. Det er skolen, der regner dit rigtige resultat ud, og det står på dit eksamensbevis.
+    Resultatet er vejledende. Dit rigtige resultat står på dit eksamensbevis.
+  </p>
+  <p>
+    Skriv hvert fag én gang. Har et fag flere karakterer, fx en mundtlig og en skriftlig, så tilføj dem i samme række
+    med "+ Karakter".
   </p>
 
   <Gennemsnit client:only="preact">
@@ -44,12 +48,14 @@ const gl = 'https://www.retsinformation.dk/eli/lta/2026/624';
           <a href={pb}>Prøvebekendtgørelsen § 66, stk. 1</a>
         </li>
         <li>
-          Har et fag mere end én karakter, fx en mundtlig og en skriftlig årskarakter og en prøvekarakter, deles fagets
-          vægt ligeligt mellem karaktererne. <a href={pb}>Prøvebekendtgørelsen § 66, stk. 2</a>
+          Har et fag mere end én karakter, deles fagets vægt ligeligt mellem karaktererne.
+          <a href={pb}>Prøvebekendtgørelsen § 66, stk. 2</a>. Både årskarakterer og prøvekarakterer står på beviset, og et
+          fag på A-niveau kan fx have en mundtlig og en skriftlig årskarakter.
+          <a href={gl}>Gymnasieloven § 49, stk. 2</a>, <a href={pb}>prøvebekendtgørelsen § 69, stk. 1</a>
         </li>
         <li>
-          Grundforløbet slutter med interne prøver i almen sprogforståelse og naturvidenskabeligt grundforløb. De tæller
-          med vægten 0,25. <a href={gl}>Gymnasieloven § 21, stk. 3 og 5</a>,
+          Grundforløbet slutter med interne prøver i almen sprogforståelse og naturvidenskabeligt grundforløb. På den
+          treårige stx tæller hver af de to karakterer med vægten 0,25. <a href={gl}>Gymnasieloven § 21, stk. 3 og 5</a>,
           <a href={pb}>prøvebekendtgørelsen § 66, stk. 4</a>
         </li>
         <li>
@@ -61,16 +67,30 @@ const gl = 'https://www.retsinformation.dk/eli/lta/2026/624';
           årskaraktererne. <a href={pb}>Prøvebekendtgørelsen § 67, stk. 2</a>
         </li>
         <li>
-          Du har bestået, hvis det foreløbige eksamensresultat er mindst 2,0. Det kan ikke nås ved at runde op.
-          <a href={kb}>Karakterbekendtgørelsen § 17, stk. 2</a>, <a href={pb}>prøvebekendtgørelsen § 67</a>
+          For at bestå skal dit foreløbige eksamensresultat være mindst 2,0. Det kan ikke nås ved at runde op.
+          <a href={kb}>Karakterbekendtgørelsen § 17, stk. 2</a>, <a href={pb}>prøvebekendtgørelsen § 67, stk. 1</a>
+        </li>
+        <li>
+          Der er også andre krav, som siden ikke tjekker. Du skal have "Bestået" ved alle prøver, der bedømmes med bestået
+          eller ikke bestået, og reglerne for uddannelsen kan kræve en bestemt mindstekarakter ved en prøve.
+          <a href={kb}>Karakterbekendtgørelsen § 17, stk. 2</a>. Studentereksamen omfatter mindst ti prøver, altid
+          også den mundtlige prøve i SRP og den skriftlige prøve i dansk A. <a href={gl}>Gymnasieloven § 45, stk. 1</a>
+        </li>
+        <li>
+          Kun karaktererne på beviset tæller. Har du taget prøve i samme fag og på samme niveau flere gange, kommer som regel
+          kun den højeste karakter med. Tager du senere prøve i et fag på et højere niveau, kommer prøvekarakteren fra det
+          lavere niveau ikke med. <a href={pb}>Prøvebekendtgørelsen § 65, stk. 1 og 2</a>. Har du flere afsluttende
+          årskarakterer i samme fag og på samme niveau, tæller den fra terminen med den seneste prøve.
+          <a href={pb}>Prøvebekendtgørelsen § 58, nr. 1</a>
         </li>
         <li>
           Har du fem fag på A-niveau, bliver dit eksamensresultat det foreløbige ganget med 1,03. Har du seks eller flere,
           ganges det med 1,06. Ellers er de to resultater ens. <a href={pb}>Prøvebekendtgørelsen § 68, stk. 1</a>
         </li>
         <li>
-          Gennemsnittet regnes med én decimal, men reglerne siger ikke, hvordan der rundes. Derfor viser siden to decimaler.
-          <a href={kb}>Karakterbekendtgørelsen § 18, stk. 2</a>
+          Gennemsnittet regnes med én decimal, men reglerne siger ikke, hvordan der rundes. Derfor viser siden to decimaler,
+          og resten skæres af. Så viser siden aldrig 2,00, hvis du har under 2,0. På beviset står resultatet med én
+          decimal, så det kan afvige lidt fra tallene her. <a href={kb}>Karakterbekendtgørelsen § 18, stk. 2</a>
         </li>
       </ul>
       <p>

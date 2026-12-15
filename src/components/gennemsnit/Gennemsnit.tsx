@@ -191,12 +191,12 @@ export default function Gennemsnit() {
             </p>
             <p class={resultat.bestaaet ? 'gs-bestaaet' : 'gs-ikke-bestaaet'}>
               {resultat.bestaaet
-                ? 'Det foreløbige eksamensresultat er mindst 2,0. Det er kravet for at bestå.'
+                ? 'Det foreløbige eksamensresultat er mindst 2,0. Det opfylder kravet om et gennemsnit på mindst 2,0. Der er også andre krav for at bestå.'
                 : 'Det foreløbige eksamensresultat er under 2,0. Du skal have mindst 2,0 for at bestå, og der rundes ikke op.'}
             </p>
             <p class="vaerktoej-note">
               Regnet ud fra {resultat.antal} {resultat.antal === 1 ? 'karakter' : 'karakterer'}. Dit rigtige resultat står på
-              dit eksamensbevis.
+              dit eksamensbevis med én decimal, så det kan afvige lidt fra tallene her.
             </p>
           </>
         )}

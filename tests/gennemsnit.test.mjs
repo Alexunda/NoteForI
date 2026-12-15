@@ -62,13 +62,45 @@ describe('bestået og ekstra A-niveauer', () => {
   test('mindst 2,0 er bestået, og der rundes ikke op', () => {
     assert.equal(beregn([fag('C', [4]), fag('C', [0])]).bestaaet, true);
     assert.equal(beregn([fag('C', [2])]).bestaaet, true);
-    // 1,95 er ikke bestået, selv om det ville blive 2,0 ved afrunding
     const lige = beregn([...Array.from({ length: 19 }, () => fag('C', [2])), fag('C', [0])]);
     tæt(lige.foreloebigt, 1.9);
     assert.equal(lige.bestaaet, false);
+    // 1,95 er ikke bestået, selv om det ville blive 2,0 ved afrunding
     const naesten = beregn([...Array.from({ length: 39 }, () => fag('C', [2])), fag('C', [0])]);
     tæt(naesten.foreloebigt, 1.95);
     assert.equal(naesten.bestaaet, false);
+  });
+
+  test('et gennemsnit lige under 2,0 vises ikke som 2,00', () => {
+    // Tre fag på A-niveau med 02 og 02, B med 00, 02, 02 og 02, to B-fag med 02,
+    // C med 4, 02 og 02, tre C-fag med 02, SRP med 02 og grundforløbet med 02 og 02.
+    // Det giver 1,9951 …, som ville blive "2,00" ved afrunding.
+    const r = beregn([
+      ...Array.from({ length: 3 }, () => fag('A', [2, 2])),
+      fag('B', [0, 2, 2, 2]),
+      ...Array.from({ length: 2 }, () => fag('B', [2])),
+      fag('C', [4, 2, 2]),
+      ...Array.from({ length: 3 }, () => fag('C', [2])),
+      fag('SRP', [2]),
+      fag('GF', [2]),
+      fag('GF', [2]),
+    ]);
+    assert.ok(r.foreloebigt < 2 && r.foreloebigt > 1.995, String(r.foreloebigt));
+    assert.equal(r.foreloebigt.toFixed(2), '2.00');
+    assert.equal(talTekst(r.foreloebigt), '1,99');
+    assert.equal(r.bestaaet, false);
+  });
+
+  test('bestået afgøres af det foreløbige resultat, ikke af eksamensresultatet', () => {
+    // Seks fag på A-niveau ganger med 1,06, men det hjælper ikke på beståkravet
+    const r = beregn([
+      ...Array.from({ length: 6 }, () => fag('A', [2])),
+      ...Array.from({ length: 39 }, () => fag('C', [2])),
+      fag('C', [0]),
+    ]);
+    assert.ok(r.foreloebigt < 2, String(r.foreloebigt));
+    assert.ok(r.eksamensresultat >= 2, String(r.eksamensresultat));
+    assert.equal(r.bestaaet, false);
   });
 
   test('faktoren for fag på A-niveau', () => {
@@ -91,9 +123,15 @@ describe('bestået og ekstra A-niveauer', () => {
 describe('tekster og gemte data', () => {
   test('karakterer og tal skrives på dansk', () => {
     assert.deepEqual([12, 10, 7, 4, 2, 0, -3].map(karakterTekst), ['12', '10', '7', '4', '02', '00', '-3']);
-    assert.equal(talTekst(7.456), '7,46');
-    assert.equal(talTekst(11 / 3), '3,67');
-    assert.equal(talTekst(-0.001), '0,00');
+    // Resten skæres af, så tallet aldrig ser større ud, end det er
+    assert.equal(talTekst(7.456), '7,45');
+    assert.equal(talTekst(11 / 3), '3,66');
+    assert.equal(talTekst(7.46), '7,46');
+    assert.equal(talTekst(2), '2,00');
+    assert.equal(talTekst(1.03), '1,03');
+    assert.equal(talTekst(1.06), '1,06');
+    assert.equal(talTekst(0), '0,00');
+    assert.equal(talTekst(-0.001), '-0,01');
     assert.equal(talTekst(-1.5), '-1,50');
   });
 
