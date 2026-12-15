@@ -6,14 +6,24 @@ import Soegefelt from '../components/Soegefelt.astro';
 import Temaknap from '../components/Temaknap.astro';
 import { SIDEFOD, SIDENAVN } from '../data/navigation';
 import { NOEGLER } from '../lib/lager';
-import { url } from '../lib/sti';
+import { soegefiltre, soegeinfo, soegetype, type Soegedata } from '../lib/soegning';
+import { udenBase, url } from '../lib/sti';
 
 interface Props {
   titel: string;
   beskrivelse?: string;
+  /** Fag, niveau og klassetrin til søgningens filtre (src/lib/soegning.ts) */
+  soeg?: Soegedata;
 }
 
-const { titel, beskrivelse = 'Hjælp til eksamen og skolearbejde på STX.' } = Astro.props;
+const { titel, beskrivelse = 'Hjælp til eksamen og skolearbejde på STX.', soeg } = Astro.props;
+
+// Søgningen indekserer kun indholdet i <main> og kun på de sider, der har en
+// type i søgningen. Filtrene og linjen under titlen i resultatet står i en
+// skjult boks, som Pagefind læser, men ikke indekserer som tekst.
+const type = soegetype(udenBase(Astro.url.pathname));
+const filtre = type ? soegefiltre(type, soeg) : [];
+const info = type ? soegeinfo(type, soeg) : '';
 const fuldTitel = titel === SIDENAVN ? SIDENAVN : `${titel} · ${SIDENAVN}`;
 ---
 
@@ -52,7 +62,17 @@ const fuldTitel = titel === SIDENAVN ? SIDENAVN : `${titel} · ${SIDENAVN}`;
         <Temaknap />
       </div>
     </header>
-    <main id="indhold" class="ramme">
+    <main id="indhold" class="ramme" data-pagefind-body={type ? '' : undefined}>
+      {
+        type && (
+          <div hidden data-pagefind-ignore>
+            <span data-pagefind-meta="info">{info}</span>
+            {filtre.map(([navn, vaerdi]) => (
+              <span data-pagefind-filter={navn}>{vaerdi}</span>
+            ))}
+          </div>
+        )
+      }
       <slot />
     </main>
     <footer class="sidefod">

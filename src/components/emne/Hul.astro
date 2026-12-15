@@ -18,5 +18,5 @@ const { navn } = Astro.props;
 ---
 
 <aside class="hul" aria-label={`Ikke forklaret endnu: ${navn}`}>
-  <p><strong>{navn}.</strong> {HUL_TEKST}</p>
+  <p><strong>{navn}.</strong> <span data-pagefind-ignore>{HUL_TEKST}</span></p>
 </aside>

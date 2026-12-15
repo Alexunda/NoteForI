@@ -55,12 +55,16 @@ if (udtraekBegreber(emne.body ?? '').length === 0) {
 if (fejl.length > 0) throw new Error(`Fejl i ${emne.filePath}:\n- ${fejl.join('\n- ')}`);
 
 const komponenter = { Formel, Symboler, Bruges, Eksempel, Fejl, Begreb, Graf, Forskel, Plan, Hul };
+const soeg = {
+  fag: niveauer.map((n) => ({ navn: FAG_NAVNE[n.fag], niveau: n.niveau })),
+  klassetrin: klassetrin === 'ukendt' ? [] : klassetrin.map(klassetrinNavn),
+};
 ---
 
-<Side titel={titel} beskrivelse={beskrivelse}>
+<Side titel={titel} beskrivelse={beskrivelse} soeg={soeg}>
   <article class="emne">
     <header class="emne-hoved">
-      <p class="emne-fag">
+      <p class="emne-fag" data-pagefind-ignore>
         {
           [fag, ...ogsaaFag].map((f) => (
             <a href={url(`/fag/${f}/`)}>{FAG_NAVNE[f]}</a>
@@ -68,7 +72,7 @@ const komponenter = { Formel, Symboler, Bruges, Eksempel, Fejl, Begreb, Graf, Fo
         }
       </p>
       <h1>{titel}</h1>
-      <ul class="emne-fakta">
+      <ul class="emne-fakta" data-pagefind-ignore>
         {
           niveauer.length === 1 ? (
             <li>Niveau {niveau.join(', ')}</li>
@@ -102,7 +106,7 @@ const komponenter = { Formel, Symboler, Bruges, Eksempel, Fejl, Begreb, Graf, Fo
       <Content components={komponenter} />
     </div>
 
-    <section class="emne-afsnit" data-afsnit="kilder" aria-labelledby="kilder">
+    <section class="emne-afsnit" data-afsnit="kilder" aria-labelledby="kilder" data-pagefind-ignore>
       <h2 id="kilder">Kilder</h2>
       <ul class="emne-kilder">
         {

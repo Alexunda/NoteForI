@@ -9,7 +9,7 @@ if (!guide) throw new Error('src/content/eksamen/oversigt.md findes ikke');
 ---
 
 <Guide guide={guide}>
-  <section slot="foer" aria-labelledby="guiderne">
+  <section slot="foer" aria-labelledby="guiderne" data-pagefind-ignore>
     <h2 id="guiderne">Guiderne</h2>
     <Linkliste sider={EKSAMENSSIDER} />
   </section>

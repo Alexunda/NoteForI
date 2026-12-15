@@ -40,7 +40,7 @@ const dato = new Intl.DateTimeFormat('da-DK', { day: 'numeric', month: 'long', y
 const beskrivelse = side?.data.beskrivelse ?? `Emner og eksamen i ${navn.toLowerCase()}.`;
 ---
 
-<Side titel={navn} beskrivelse={beskrivelse}>
+<Side titel={navn} beskrivelse={beskrivelse} soeg={{ fag: [{ navn, niveau: side?.data.niveauer ?? [] }] }}>
   <article class="fagside">
     <header>
       <h1>{navn}</h1>
@@ -48,7 +48,7 @@ const beskrivelse = side?.data.beskrivelse ?? `Emner og eksamen i ${navn.toLower
       {
         side && (
           <>
-            <ul class="fagside-fakta">
+            <ul class="fagside-fakta" data-pagefind-ignore>
               <li>Niveau {side.data.niveauer.join(', ')}</li>
               <li>
                 {side.data.laereplan.length === 1
@@ -73,7 +73,7 @@ const beskrivelse = side?.data.beskrivelse ?? `Emner og eksamen i ${navn.toLower
       )
     }
 
-    <section aria-labelledby="emner">
+    <section aria-labelledby="emner" data-pagefind-ignore>
       <h2 id="emner">Emner</h2>
       {
         grupper.length === 0 ? (
@@ -92,7 +92,7 @@ const beskrivelse = side?.data.beskrivelse ?? `Emner og eksamen i ${navn.toLower
     {
       side && (
         <>
-          <section aria-labelledby="laereplan-og-vejledning">
+          <section aria-labelledby="laereplan-og-vejledning" data-pagefind-ignore>
             <h2 id="laereplan-og-vejledning">Læreplan, vejledning og emu.dk</h2>
             <ul class="fagside-links">
               {side.data.links.map((link) => (
@@ -103,7 +103,7 @@ const beskrivelse = side?.data.beskrivelse ?? `Emner og eksamen i ${navn.toLower
             </ul>
           </section>
 
-          <section aria-labelledby="kilder">
+          <section aria-labelledby="kilder" data-pagefind-ignore>
             <h2 id="kilder">Kilder</h2>
             <ul class="fagside-links">
               {side.data.kilder.map((kilde) => (

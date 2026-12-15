@@ -41,19 +41,19 @@ if (fejl.length > 0) {
 const dato = new Intl.DateTimeFormat('da-DK', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<Side titel={titel} beskrivelse={beskrivelse}>
+<Side titel={titel} beskrivelse={beskrivelse} soeg={{ klassetrin: klassetrin.map(klassetrinNavn) }}>
   <article class="guide">
     <header>
       {
         side.sti !== '/eksamen/' && (
-          <p class="guide-omraade">
+          <p class="guide-omraade" data-pagefind-ignore>
             <a href={url('/eksamen/')}>Eksamen</a>
           </p>
         )
       }
       <h1>{titel}</h1>
       <p class="ingress">{beskrivelse}</p>
-      <p class="guide-trin">
+      <p class="guide-trin" data-pagefind-ignore>
         {
           klassetrin.map((trin) => (
             <span class="trin" data-trin={trin}>
@@ -62,7 +62,7 @@ const dato = new Intl.DateTimeFormat('da-DK', { day: 'numeric', month: 'long', y
           ))
         }
       </p>
-      <p class="guide-grundlag">
+      <p class="guide-grundlag" data-pagefind-ignore>
         Bygger på {grundlag}. Reglerne er tjekket {dato.format(tjekket)}.
       </p>
       {!verificeret && <Maerkat />}
@@ -72,7 +72,7 @@ const dato = new Intl.DateTimeFormat('da-DK', { day: 'numeric', month: 'long', y
 
     <div class="guide-indhold" set:html={delIAfsnit(indsaetBaseSti(html, url('')))} />
 
-    <section aria-labelledby="kilder">
+    <section aria-labelledby="kilder" data-pagefind-ignore>
       <h2 id="kilder">Kilder</h2>
       <ul class="guide-kilder">
         {
