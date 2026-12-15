@@ -77,7 +77,10 @@ export async function hentFlashcards(): Promise<Flashcard[]> {
     return begreber.map((begreb) => ({
       id: `${emne.id}#${begreb.id}`,
       begreb: begreb.navn,
-      forklaring: forklaringTilHtml(begreb.markdown, fil, emne.data.kilder),
+      forklaring: forklaringTilHtml(begreb.markdown, fil, emne.data.kilder, {
+        base: import.meta.env.BASE_URL,
+        side: url(emneSti(emne)),
+      }),
       fag: emne.data.fag,
       niveau: emne.data.niveau,
       laereplan: emne.data.laereplan,

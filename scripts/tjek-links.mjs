@@ -7,6 +7,8 @@
 //   der findes på siden
 // - interne links har base-stien og skråstreg til sidst
 // - alle sider kan nås med højst to tryk fra forsiden (CLAUDE.md)
+// - links i begreberne til flashcards (dist/data/begreber/*.json) også virker
+//   på flashcards-siden, hvor de vises
 //
 // Eksterne links tjekkes ikke her, så et eksternt link, der er nede, ikke kan
 // stoppe en udgivelse. Brug `npm run tjek:eksterne-links` til dem.
@@ -112,6 +114,40 @@ for (const fil of await findHtmlFiler(DIST)) {
     }
   }
 }
+
+// Begreberne til flashcards vises på /vaerktoejer/flashcards/, så deres links
+// tjekkes, som om de stod der. Et link som "#begreb-x" ville pege på
+// flashcards-siden og ikke på emnesiden.
+const FLASHCARDS = `${BASE}/vaerktoejer/flashcards/`;
+const BEGREBER = path.join(DIST, 'data', 'begreber');
+let antalBegrebsfiler = 0;
+for (const navn of (await readdir(BEGREBER).catch(() => [])).filter((n) => n.endsWith('.json'))) {
+  antalBegrebsfiler++;
+  const { begreber } = JSON.parse(await readFile(path.join(BEGREBER, navn), 'utf8'));
+  for (const begreb of begreber) {
+    const fra = `/data/begreber/${navn} (${begreb.id})`;
+    for (const link of [begreb.url, ...linksI(` ${begreb.forklaring}`)]) {
+      if (link.startsWith('#')) {
+        fejl.push(`${fra}: "${link}" peger på flashcards-siden og ikke på emnesiden`);
+        continue;
+      }
+      const sti = internSti(link, FLASHCARDS);
+      if (sti === null) continue;
+      antalLinks++;
+      if (!sti.startsWith(`${BASE}/`)) {
+        fejl.push(`${fra}: "${link}" mangler base-stien ${BASE}/`);
+        continue;
+      }
+      if (!sti.endsWith('/') || !(await erMappeMedIndex(path.join(DIST, decodeURIComponent(sti.slice(BASE.length)))))) {
+        fejl.push(`${fra}: "${link}" findes ikke`);
+        continue;
+      }
+      const anker = new URL(link, `http://side${FLASHCARDS}`).hash;
+      if (anker.length > 1) ankre.push({ fra, link, side: sti, id: anker.slice(1) });
+    }
+  }
+}
+if (antalBegrebsfiler === 0) fejl.push('Der er ingen begreber til flashcards i dist/data/begreber/');
 
 for (const { fra, link, side, id } of ankre) {
   const ids = idsPaaSide.get(side);

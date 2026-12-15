@@ -7,7 +7,10 @@
 //
 // Funktionerne er rene, så de kan testes med `npm test`.
 
+import { dageTil, datoForDag, datoTekst, dagsnummer, erDato } from './dato.ts';
 import type { Nedtaelling } from './lager.ts';
+
+export { dageTil, datoForDag, datoTekst, dagsnummer, erDato };
 
 export type Eksamen = Nedtaelling['eksamener'][number];
 
@@ -16,39 +19,6 @@ export const MAKS_NAVN = 80;
 
 /** Så mange eksamener kan gemmes. Det er langt flere, end nogen har brug for */
 export const MAKS_EKSAMENER = 50;
-
-const DATO = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-/** Dage siden 1. januar 1970 for en dato som "2027-05-20", eller null, hvis datoen ikke findes. */
-export function dagsnummer(dato: string): number | null {
-  const dele = DATO.exec(dato);
-  if (!dele) return null;
-  const [aar, maaned, dag] = dele.slice(1).map(Number);
-  const tid = Date.UTC(aar, maaned - 1, dag);
-  const tjek = new Date(tid);
-  // Fanger datoer, der ikke findes, fx 2027-02-30
-  if (tjek.getUTCFullYear() !== aar || tjek.getUTCMonth() !== maaned - 1 || tjek.getUTCDate() !== dag) return null;
-  return Math.round(tid / 86_400_000);
-}
-
-export function erDato(dato: string): boolean {
-  return dagsnummer(dato) !== null;
-}
-
-/** Dagens dato i brugerens egen tidszone som "ÅÅÅÅ-MM-DD" */
-export function datoForDag(nu: Date): string {
-  const maaned = String(nu.getMonth() + 1).padStart(2, '0');
-  const dag = String(nu.getDate()).padStart(2, '0');
-  return `${nu.getFullYear()}-${maaned}-${dag}`;
-}
-
-/** Antal dage fra idag til dato. Negativt, hvis datoen er overstået. */
-export function dageTil(dato: string, idag: string): number | null {
-  const til = dagsnummer(dato);
-  const fra = dagsnummer(idag);
-  if (til === null || fra === null) return null;
-  return til - fra;
-}
 
 /**
  * Læser gemte data. Alt, der ikke er en eksamen med en gyldig dato, springes
@@ -112,15 +82,3 @@ export function dageTekst(dage: number): string {
   return `for ${-dage} dage siden`;
 }
 
-/** Fx "torsdag den 20. maj 2027". Den præcise form afhænger af browseren. */
-export function datoTekst(dato: string, medAar = true): string {
-  const dag = dagsnummer(dato);
-  if (dag === null) return dato;
-  return new Intl.DateTimeFormat('da-DK', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    ...(medAar ? { year: 'numeric' } : {}),
-    timeZone: 'UTC',
-  }).format(new Date(dag * 86_400_000));
-}

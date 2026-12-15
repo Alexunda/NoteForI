@@ -3,16 +3,17 @@
 //   <Begreb navn="Fremskrivningsfaktor">Forklaringen i Markdown</Begreb>
 //
 // bliver vist på emnesiden (src/components/emne/Begreb.astro) og samles
-// desuden ved build, så det kan bruges som flashcard i fase 4. Den samlede
-// liste ligger i /data/begreber.json (src/pages/data/begreber.json.ts).
+// desuden ved build, så det kan bruges som flashcard. Der er en liste pr.
+// fag i /data/begreber/<fag>.json (src/pages/data/begreber/[fag].json.ts).
 //
 // Funktionerne er rene, så de kan testes med `npm test`. Importerne slutter
 // på .ts, så testene kan køre filen direkte i Node.
 
-import { markdownToHtml, mdxToMdast, type MarkdownToHtmlResult, type MdastNode } from 'satteri';
+import { defineMdastPlugin, markdownToHtml, mdxToMdast, type MarkdownToHtmlResult, type MdastNode } from 'satteri';
 import { begrebId } from './emneside.ts';
 import { katexPlugin } from './markdown/katex.ts';
 import { kildehenvisninger } from './markdown/kilder.ts';
+import { interneLinks } from './markdown/links.ts';
 
 export interface RaatBegreb {
   navn: string;
@@ -87,15 +88,31 @@ export function findDubletter(sider: { side: string; begreber: RaatBegreb[] }[])
   return [...fundet.values()].filter((d) => d.sider.length > 1);
 }
 
+/** Et link til et anker på samme side, fx "#begreb-x", peger på emnesiden */
+function ankerLinks(side: string) {
+  return defineMdastPlugin({
+    name: 'anker-links',
+    link(node, ctx) {
+      if (node.url.startsWith('#')) ctx.setProperty(node, 'url', `${side}${node.url}`);
+    },
+  });
+}
+
 /**
  * Laver en forklaring om til HTML med formler og kildehenvisninger, ligesom
  * på emnesiden. `fil` er emnesidens fil, og `kilder` er kilderne fra dens
- * frontmatter.
+ * frontmatter. Med `links` virker interne links også uden for emnesiden:
+ * de får base-stien foran, og et anker som "#begreb-x" peger på emnesiden.
  */
-export function forklaringTilHtml(markdown: string, fil: URL, kilder: readonly unknown[]): string {
+export function forklaringTilHtml(
+  markdown: string,
+  fil: URL,
+  kilder: readonly unknown[],
+  links?: { base: string; side: string },
+): string {
   const resultat = markdownToHtml(markdown, {
     features: { math: true },
-    mdastPlugins: [kildehenvisninger],
+    mdastPlugins: [kildehenvisninger, ...(links ? [interneLinks(links.base), ankerLinks(links.side)] : [])],
     hastPlugins: [katexPlugin],
     fileURL: fil,
     data: { astro: { frontmatter: { kilder }, headings: [], localImagePaths: new Set(), remoteImagePaths: new Set() } },

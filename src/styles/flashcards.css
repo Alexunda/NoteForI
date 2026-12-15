@@ -1,0 +1,323 @@
+/* Flashcards (src/components/flashcards/) */
+
+.fc {
+  max-width: var(--tekstbredde);
+}
+
+.fc-overskrift {
+  margin: var(--afstand-5) 0 var(--afstand-3);
+  font-size: var(--skrift-h3);
+}
+
+.fc-overskrift:focus {
+  outline: none;
+}
+
+.fc-underoverskrift {
+  margin: var(--afstand-5) 0 var(--afstand-3);
+  font-size: var(--skrift-broed);
+}
+
+.fc-antal {
+  color: var(--farve-tekst-svag);
+  font-weight: 400;
+}
+
+.fc-besked {
+  margin: var(--afstand-3) 0 0;
+  color: var(--farve-tekst-svag);
+}
+
+.fc-besked:empty {
+  margin: 0;
+}
+
+/* Oversigten med dækkene */
+.fc-daekliste {
+  display: grid;
+  gap: var(--afstand-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fc-daek {
+  display: grid;
+  gap: var(--afstand-3);
+  padding: var(--afstand-3);
+  border: 1px solid var(--farve-kant);
+  border-radius: var(--radius-m);
+  background: var(--farve-flade);
+}
+
+.fc-daeknavn {
+  margin: 0;
+  font-size: var(--skrift-h3);
+}
+
+.fc-status p {
+  margin: 0;
+}
+
+.fc-status > * + * {
+  margin-top: var(--afstand-2);
+}
+
+.fc-tal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afstand-1) var(--afstand-4);
+}
+
+.fc-bokse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afstand-2);
+}
+
+.fc-boks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--afstand-1);
+  padding: 0.1em 0.6em 0.1em 0.15em;
+  border: 1px solid var(--farve-kant);
+  border-radius: var(--radius-rund);
+  font-size: var(--skrift-lille);
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-boks-nr {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--farve-accent-svag);
+  font-weight: 600;
+}
+
+.fc-daek-knapper,
+.fc-svar-knapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afstand-2);
+}
+
+.fc-opret {
+  display: grid;
+  gap: var(--afstand-3);
+  justify-items: start;
+  margin-top: var(--afstand-4);
+}
+
+.fc-opret .vaerktoej-felt {
+  width: 100%;
+}
+
+.fc-daek-knapper .vaerktoej-knap:disabled {
+  border-color: var(--farve-kant);
+  background: var(--farve-flade);
+  color: var(--farve-tekst-svag);
+  cursor: default;
+}
+
+/* En runde */
+.fc-runde {
+  margin-top: var(--afstand-4);
+}
+
+.fc-runde-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--afstand-1) var(--afstand-3);
+}
+
+.fc-runde-top p {
+  margin: 0;
+}
+
+.fc-runde-titel {
+  font-weight: 600;
+}
+
+.fc-runde-tal {
+  color: var(--farve-tekst-svag);
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-fremgang {
+  height: 0.375rem;
+  margin: var(--afstand-2) 0 var(--afstand-4);
+  overflow: hidden;
+  border-radius: var(--radius-rund);
+  background: var(--farve-kant);
+}
+
+.fc-fremgang-fyld {
+  height: 100%;
+  background: var(--farve-accent);
+}
+
+.fc-kort {
+  min-height: 10rem;
+  padding: var(--afstand-4);
+  border: 2px solid var(--farve-kant-staerk);
+  border-radius: var(--radius-l);
+  background: var(--farve-flade);
+}
+
+.fc-kort.fc-vendt {
+  border-color: var(--farve-accent);
+}
+
+.fc-emne {
+  margin: 0 0 var(--afstand-2);
+  color: var(--farve-tekst-svag);
+  font-size: var(--skrift-lille);
+}
+
+.fc-forside {
+  margin: 0;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.fc-forside:focus,
+.fc-bagside:focus {
+  outline: none;
+}
+
+.fc-bagside {
+  margin-top: var(--afstand-4);
+  padding-top: var(--afstand-4);
+  border-top: 1px solid var(--farve-kant);
+}
+
+.fc-forklaring > :first-child {
+  margin-top: 0;
+}
+
+.fc-forklaring > :last-child {
+  margin-bottom: 0;
+}
+
+.fc-forklaring .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.fc-forklaring .kilde {
+  color: var(--farve-tekst-svag);
+  font-size: var(--skrift-lille);
+}
+
+.fc-forklaring .kilde a {
+  color: inherit;
+}
+
+.fc-tekst {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.fc-link {
+  margin: var(--afstand-3) 0 0;
+}
+
+.fc-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--trykflade);
+}
+
+.fc-ikke-verificeret {
+  margin: var(--afstand-3) 0 0;
+  padding: var(--afstand-2) var(--afstand-3);
+  border-left: 4px solid var(--farve-gul);
+  border-radius: var(--radius-s);
+  background: var(--farve-gul-svag);
+  font-size: var(--skrift-lille);
+}
+
+.fc-svar-knapper {
+  margin-top: var(--afstand-4);
+}
+
+.fc-svar-knapper .vaerktoej-knap {
+  flex: 1 1 10rem;
+}
+
+.fc-hjaelp {
+  margin: var(--afstand-3) 0 0;
+  color: var(--farve-tekst-svag);
+  font-size: var(--skrift-lille);
+}
+
+.fc-stop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--afstand-2) var(--afstand-3);
+  margin-top: var(--afstand-5);
+}
+
+.fc-stop .vaerktoej-note {
+  margin: 0;
+}
+
+/* Et eget dæk */
+.fc-ret {
+  margin-top: var(--afstand-3);
+}
+
+.fc-ret > p:first-child {
+  margin-top: 0;
+}
+
+.fc-nyt-kort {
+  display: grid;
+  gap: var(--afstand-3);
+  justify-items: start;
+}
+
+.fc-nyt-kort .vaerktoej-felt {
+  width: 100%;
+}
+
+.fc-nyt-kort .fc-underoverskrift {
+  margin-bottom: 0;
+}
+
+.fc-tekstfelt {
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.fc-kortliste {
+  display: grid;
+  gap: var(--afstand-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fc-kortliste-punkt {
+  display: grid;
+  gap: var(--afstand-3);
+  justify-items: start;
+  padding: var(--afstand-3);
+  border: 1px solid var(--farve-kant);
+  border-radius: var(--radius-m);
+  background: var(--farve-flade);
+}
+
+.fc-kortliste-punkt .vaerktoej-felt {
+  width: 100%;
+}
+
+.fc-slet-daek {
+  margin-top: var(--afstand-5);
+}

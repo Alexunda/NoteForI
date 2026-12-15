@@ -12,6 +12,7 @@ export const NOEGLER = {
   graf: 'gh:v1:graf',
   timer: 'gh:v1:timer',
   gennemsnit: 'gh:v1:gennemsnit',
+  flashcards: 'gh:v1:flashcards',
 } as const;
 
 /** Nøgler fra tidligere versioner. Data flyttes derfra til de nye nøgler. */
