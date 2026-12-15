@@ -1,5 +1,5 @@
 // Tests af hullerne (src/lib/huller.ts): <Hul>-boksene på emnesiderne og
-// listen i docs/huller.md skal passe sammen.
+// studieteknik-siderne og listen i docs/huller.md skal passe sammen.
 
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -8,6 +8,7 @@ import { describe, test } from 'node:test';
 import { laesHulliste, sammenlignHuller, udtraekHuller } from '../src/lib/huller.ts';
 
 const EMNER = new URL('../src/content/emner/', import.meta.url).pathname;
+const STUDIETEKNIK = new URL('../src/content/studieteknik/', import.meta.url).pathname;
 const HULLISTE = new URL('../docs/huller.md', import.meta.url).pathname;
 
 function mdxFiler(mappe) {
@@ -41,9 +42,11 @@ describe('huller', () => {
   });
 
   test('boksene på siderne og docs/huller.md passer sammen', () => {
-    const bokse = mdxFiler(EMNER).flatMap((sti) =>
-      udtraekHuller(readFileSync(sti, 'utf8')).map((navn) => ({ fil: relative(EMNER, sti), navn })),
-    );
+    // Emnerne står relativt til src/content/emner/, studieteknik som studieteknik/<side>.mdx
+    const bokse = [
+      ...mdxFiler(EMNER).map((sti) => ({ sti, fil: relative(EMNER, sti) })),
+      ...mdxFiler(STUDIETEKNIK).map((sti) => ({ sti, fil: `studieteknik/${relative(STUDIETEKNIK, sti)}` })),
+    ].flatMap(({ sti, fil }) => udtraekHuller(readFileSync(sti, 'utf8')).map((navn) => ({ fil, navn })));
     const forskel = sammenlignHuller(bokse, laesHulliste(readFileSync(HULLISTE, 'utf8')));
     assert.deepEqual(forskel, [], forskel.join('\n'));
   });

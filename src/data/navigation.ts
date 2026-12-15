@@ -28,7 +28,7 @@ export const OMRAADER: Omraade[] = [
     sti: '/studieteknik/',
     navn: 'Studieteknik',
     ikon: 'studieteknik',
-    beskrivelse: 'Opgaveverber, læse- og noteteknik, kildehenvisning og mundtlig fremlæggelse.',
+    beskrivelse: 'Opgaveverber, læse- og noteteknik, kildehenvisning, fremlæggelse, gruppearbejde og eksamensnerver.',
   },
 ];
 
@@ -95,6 +95,40 @@ export const VAERKTOEJER: Underside[] = [
   { sti: '/vaerktoejer/graf/', navn: 'Grafværktøj', beskrivelse: 'Tegn grafer, aflæs punkter, og lav regression.' },
 ];
 
+/** Siderne under Studieteknik. Indholdet står i src/content/studieteknik/. */
+export const STUDIETEKNIKSIDER: Underside[] = [
+  {
+    sti: '/studieteknik/opgaveverber/',
+    navn: 'Opgaveverber',
+    beskrivelse: 'Hvad det betyder at redegøre, analysere, diskutere og vurdere i dine fag.',
+  },
+  {
+    sti: '/studieteknik/laese-og-noteteknik/',
+    navn: 'Læse- og noteteknik',
+    beskrivelse: 'Forskellige måder at læse på, og hvordan du får overblik med noter.',
+  },
+  {
+    sti: '/studieteknik/kildehenvisning/',
+    navn: 'Kildehenvisning og citater',
+    beskrivelse: 'Hvorfor du skal vise, hvor du har det fra, og hvad der sker, hvis du ikke gør.',
+  },
+  {
+    sti: '/studieteknik/mundtlig-fremlaeggelse/',
+    navn: 'Mundtlig fremlæggelse',
+    beskrivelse: 'Hvad fagene forventer, når du fremlægger.',
+  },
+  {
+    sti: '/studieteknik/gruppearbejde/',
+    navn: 'Gruppearbejde',
+    beskrivelse: 'Reglerne, når I laver en opgave eller går til prøve sammen.',
+  },
+  {
+    sti: '/studieteknik/nervoesitet/',
+    navn: 'Nervøsitet før eksamen',
+    beskrivelse: 'Hvad du kan gøre, og hvem du kan tale med.',
+  },
+];
+
 /** Siderne i sidefoden. */
 export const SIDEFOD: Underside[] = [
   { sti: '/kilder/', navn: 'Kilder', beskrivelse: 'De officielle kilder, siden bygger på, samlet ét sted.' },
@@ -103,7 +137,9 @@ export const SIDEFOD: Underside[] = [
 
 /** Finder en side ud fra stien. Buildet fejler, hvis stien ikke står her. */
 export function findSide(sti: string): Underside {
-  const side = [...OMRAADER, ...EKSAMENSSIDER, ...VAERKTOEJER, ...SIDEFOD].find((s) => s.sti === sti);
+  const side = [...OMRAADER, ...EKSAMENSSIDER, ...VAERKTOEJER, ...STUDIETEKNIKSIDER, ...SIDEFOD].find(
+    (s) => s.sti === sti,
+  );
   if (!side) throw new Error(`Siden ${sti} står ikke i src/data/navigation.ts`);
   return side;
 }

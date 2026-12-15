@@ -10,7 +10,7 @@ export const HUL_TEKST = 'Det her forklarer siden ikke endnu. Brug dine noter, e
 export const EGEN_FORKLARING = 'Egen forklaring, godkendt af redaktionen';
 
 export interface HulIBoks {
-  /** Filen relativt til src/content/emner/, fx "matematik/vektorer-i-planen.mdx" */
+  /** Filen relativt til src/content/emner/, fx "matematik/vektorer-i-planen.mdx", eller "studieteknik/<side>.mdx" */
   fil: string;
   navn: string;
 }

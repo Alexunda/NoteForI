@@ -124,4 +124,27 @@ const eksamen = defineCollection({
   }),
 });
 
-export const collections = { emner, fag, eksamen };
+/**
+ * Studieteknik (projektplan afsnit 6.5): opgaveverber, læse- og noteteknik,
+ * kildehenvisning, mundtlig fremlæggelse, gruppearbejde og nervøsitet. Siderne
+ * er MDX, så de kan have <Hul>-bokse. Titel og beskrivelse skal være de samme
+ * som i src/data/navigation.ts.
+ */
+const studieteknik = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/studieteknik' }),
+  schema: z.object({
+    titel: z.string().min(1),
+    beskrivelse: z.string().min(1),
+    /** Læreplanernes versioner, hvis siden bygger på fagenes læreplaner */
+    laereplan: laereplaner.optional(),
+    /** Vises på siden: "Bygger på …", fx "prøvebekendtgørelsen fra 2026 og lex.dk" */
+    grundlag: z.string().min(1),
+    /** Den dag, siden sidst blev tjekket mod kilderne */
+    tjekket: z.coerce.date(),
+    kilder: kildeliste,
+    /** Sættes kun til true af et menneske, der har læst siden igennem */
+    verificeret: z.boolean(),
+  }),
+});
+
+export const collections = { emner, fag, eksamen, studieteknik };

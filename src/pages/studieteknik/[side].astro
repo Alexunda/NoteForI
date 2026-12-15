@@ -1,0 +1,80 @@
+---
+// En side under Studieteknik (projektplan afsnit 6.5). Indholdet står i
+// src/content/studieteknik/<side>.mdx og bruger samme kildehenvisninger og
+// <Hul>-bokse som emnesiderne. Titel og beskrivelse skal være de samme som i
+// src/data/navigation.ts, og siden skal starte med afsnittet "Kort fortalt".
+// Buildet stopper ellers.
+import '../../styles/emne.css';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Side from '../../layouts/Side.astro';
+import Maerkat from '../../components/Maerkat.astro';
+import Hul from '../../components/emne/Hul.astro';
+import { STUDIETEKNIKSIDER } from '../../data/navigation';
+import { url } from '../../lib/sti';
+
+export async function getStaticPaths() {
+  const sider = await getCollection('studieteknik');
+  const mangler = STUDIETEKNIKSIDER.filter((s) => !sider.some((side) => s.sti === `/studieteknik/${side.id}/`));
+  if (mangler.length > 0) {
+    throw new Error(`Disse sider står i src/data/navigation.ts, men ikke i src/content/studieteknik/: ${mangler.map((s) => s.sti).join(', ')}`);
+  }
+  return sider.map((side) => ({ params: { side: side.id }, props: { side } }));
+}
+
+interface Props {
+  side: CollectionEntry<'studieteknik'>;
+}
+
+const { side } = Astro.props;
+const { titel, beskrivelse, grundlag, tjekket, kilder, verificeret } = side.data;
+const { Content, headings } = await render(side);
+
+const fejl: string[] = [];
+const navigation = STUDIETEKNIKSIDER.find((s) => s.sti === `/studieteknik/${side.id}/`);
+if (!navigation) fejl.push(`Siden står ikke under STUDIETEKNIKSIDER i src/data/navigation.ts.`);
+else {
+  if (navigation.navn !== titel) fejl.push(`Titlen skal være "${navigation.navn}" som i src/data/navigation.ts.`);
+  if (navigation.beskrivelse !== beskrivelse) {
+    fejl.push(`Beskrivelsen skal være "${navigation.beskrivelse}" som i src/data/navigation.ts.`);
+  }
+}
+const afsnit = headings.filter((h) => h.depth === 2).map((h) => h.text);
+if (afsnit[0] !== 'Kort fortalt') fejl.push('Siden skal starte med afsnittet "## Kort fortalt".');
+if (fejl.length > 0) throw new Error(`Fejl i src/content/studieteknik/${side.id}.mdx:\n- ${fejl.join('\n- ')}`);
+
+const dato = new Intl.DateTimeFormat('da-DK', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Side titel={titel} beskrivelse={beskrivelse}>
+  <article class="emne">
+    <header class="emne-hoved">
+      <p class="emne-fag" data-pagefind-ignore>
+        <a href={url('/studieteknik/')}>Studieteknik</a>
+      </p>
+      <h1>{titel}</h1>
+      <p class="ingress">{beskrivelse}</p>
+      <ul class="emne-fakta" data-pagefind-ignore>
+        <li>Bygger på {grundlag}</li>
+        <li>Tjekket {dato.format(tjekket)}</li>
+      </ul>
+      {!verificeret && <Maerkat />}
+    </header>
+
+    <div class="emne-indhold">
+      <Content components={{ Hul }} />
+    </div>
+
+    <section class="emne-afsnit" data-afsnit="kilder" aria-labelledby="kilder" data-pagefind-ignore>
+      <h2 id="kilder">Kilder</h2>
+      <ul class="emne-kilder">
+        {
+          kilder.map((kilde) => (
+            <li>
+              <a href={kilde.url}>{kilde.navn}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </article>
+</Side>

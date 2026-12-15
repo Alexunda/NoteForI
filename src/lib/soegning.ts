@@ -2,7 +2,8 @@
 // scripts/byg-soegning.mjs, og søgesiden er src/pages/soeg.astro.
 //
 // Hvilke sider der kommer med i søgningen, afgøres her ud fra stien. Sider,
-// der kun er lister over andre sider (forsiden, /fag/ og /vaerktoejer/),
+// der kun er lister over andre sider (forsiden, /fag/, /vaerktoejer/ og
+// /studieteknik/),
 // kommer ikke med, for så ville de stå øverst i næsten alle søgninger.
 // scripts/byg-soegning.mjs stopper buildet, hvis en ny side hverken er søgbar
 // eller står på listen over sider, der ikke skal med.
@@ -45,7 +46,7 @@ export function soegetype(sti: string): Soegetype | null {
   }
   if (omraade === 'eksamen') return 'Eksamen';
   if (omraade === 'vaerktoejer') return dele.length === 2 ? 'Værktøj' : null;
-  if (omraade === 'studieteknik') return 'Studieteknik';
+  if (omraade === 'studieteknik') return dele.length === 2 ? 'Studieteknik' : null;
   if (omraade === 'kilder' || omraade === 'om') return dele.length === 1 ? 'Om siden' : null;
   return null;
 }

@@ -22,19 +22,19 @@ describe('soegetype', () => {
     assert.equal(soegetype('/eksamen/'), 'Eksamen');
     assert.equal(soegetype('/eksamen/srp/'), 'Eksamen');
     assert.equal(soegetype('/vaerktoejer/timer/'), 'Værktøj');
-    assert.equal(soegetype('/studieteknik/'), 'Studieteknik');
+    assert.equal(soegetype('/studieteknik/opgaveverber/'), 'Studieteknik');
     assert.equal(soegetype('/kilder/'), 'Om siden');
     assert.equal(soegetype('/om/'), 'Om siden');
   });
 
   test('lister over andre sider, søgesiden og ukendte sider kommer ikke med', () => {
-    for (const sti of ['/', '/fag/', '/vaerktoejer/', '/soeg/', '/404/', '/404.html', '/test/komponenter/', '/fag/a/b/c/']) {
+    for (const sti of ['/', '/fag/', '/vaerktoejer/', '/studieteknik/', '/soeg/', '/404/', '/404.html', '/test/komponenter/', '/fag/a/b/c/']) {
       assert.equal(soegetype(sti), null, sti);
     }
   });
 
   test('alle typer kan forekomme', () => {
-    const typer = ['/fag/x/y/', '/fag/x/', '/eksamen/', '/vaerktoejer/x/', '/studieteknik/', '/om/'].map(soegetype);
+    const typer = ['/fag/x/y/', '/fag/x/', '/eksamen/', '/vaerktoejer/x/', '/studieteknik/x/', '/om/'].map(soegetype);
     assert.deepEqual(typer, SOEGETYPER.map((t) => t.vaerdi));
   });
 });

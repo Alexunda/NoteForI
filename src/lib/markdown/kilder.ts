@@ -1,5 +1,5 @@
-// Kildehenvisninger på emnesider og fagsider (src/content/emner/ og
-// src/content/fag/). En påstand får sin kilde som et link sidst i punktet,
+// Kildehenvisninger på emnesider, fagsider og studieteknik (src/content/emner/,
+// src/content/fag/ og src/content/studieteknik/). En påstand får sin kilde som et link sidst i punktet,
 // ligesom i eksamensguiderne:
 //
 //   - Vækstraten skrives som decimaltal. [formelsamlingen, s. 12](kilde:formelsamling)
@@ -33,7 +33,7 @@ export interface Kilde {
 }
 
 /** De mapper, hvis filer bruger kildehenvisningerne, og testsiden til komponenterne */
-const MAPPER = ['/src/content/emner/', '/src/content/fag/', '/tests/komponenter.mdx'];
+const MAPPER = ['/src/content/emner/', '/src/content/fag/', '/src/content/studieteknik/', '/tests/komponenter.mdx'];
 
 /** Holder fx "s. 15", "pkt. 4.2.1" og "§ 27" samlet på én linje. */
 export function holdSammen(tekst: string): string {
