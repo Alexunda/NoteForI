@@ -1,14 +1,32 @@
 ---
-// Plads til søgefeltet i sidehovedet. Søgningen (Pagefind) kommer i fase 5.
-// Indtil da er feltet skjult, men pladsen er holdt i layoutet. Når søgningen
-// virker, fjernes `hidden` fra formularen.
+// Søgningen i sidehovedet. På en smal skærm er det en knap, der går til
+// søgesiden. På en bred skærm er det et felt, der sender søgningen til
+// /soeg/?q=…. På søgesiden selv er pladsen tom, så der ikke er to felter.
+import Ikon from './Ikon.astro';
+import { udenBase, url } from '../lib/sti';
+
+const paaSoegesiden = udenBase(Astro.url.pathname) === '/soeg/';
 ---
 
 <div class="soegeplads">
-  <form class="soegefelt" role="search" hidden>
-    <label class="skjult-visuelt" for="soegefelt">Søg</label>
-    <input id="soegefelt" type="search" name="q" placeholder="Søg" />
-  </form>
+  {
+    !paaSoegesiden && (
+      <>
+        <a class="soegeknap" href={url('/soeg/')} aria-label="Søg">
+          <Ikon navn="soeg" />
+        </a>
+        <form class="soegefelt" role="search" action={url('/soeg/')} method="get">
+          <label class="skjult-visuelt" for="soegefelt">
+            Søg
+          </label>
+          <input id="soegefelt" type="search" name="q" placeholder="Søg" autocomplete="off" enterkeyhint="search" />
+          <button type="submit" aria-label="Søg">
+            <Ikon navn="soeg" />
+          </button>
+        </form>
+      </>
+    )
+  }
 </div>
 
 <style>
@@ -18,10 +36,80 @@
     height: var(--trykflade);
   }
 
+  .soegeknap {
+    display: grid;
+    place-items: center;
+    width: var(--trykflade);
+    height: var(--trykflade);
+    border: 1px solid var(--farve-kant);
+    border-radius: var(--radius-rund);
+    background: var(--farve-flade);
+    color: var(--farve-tekst);
+  }
+
+  .soegeknap:hover {
+    border-color: var(--farve-accent);
+    color: var(--farve-accent);
+  }
+
+  .soegefelt {
+    display: none;
+  }
+
   @media (min-width: 60rem) {
     .soegeplads {
       width: 14rem;
       margin-inline-start: auto;
+    }
+
+    .soegeknap {
+      display: none;
+    }
+
+    /* Kanten er en skygge indeni, så feltet og knappen fylder hele 44 px */
+    .soegefelt {
+      display: flex;
+      height: 100%;
+      border-radius: var(--radius-rund);
+      background: var(--farve-flade);
+      box-shadow: inset 0 0 0 1px var(--farve-kant-staerk);
+    }
+
+    .soegefelt:focus-within {
+      box-shadow: inset 0 0 0 2px var(--farve-accent);
+    }
+
+    .soegefelt input {
+      flex: 1;
+      min-width: 0;
+      padding: 0 0 0 var(--afstand-4);
+      border: 0;
+      border-radius: var(--radius-rund) 0 0 var(--radius-rund);
+      background: transparent;
+      color: var(--farve-tekst);
+      font: inherit;
+    }
+
+    .soegefelt input::placeholder {
+      color: var(--farve-tekst-svag);
+      opacity: 1;
+    }
+
+    .soegefelt button {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: var(--trykflade);
+      padding: 0;
+      border: 0;
+      border-radius: 0 var(--radius-rund) var(--radius-rund) 0;
+      background: transparent;
+      color: var(--farve-tekst);
+      cursor: pointer;
+    }
+
+    .soegefelt button:hover {
+      color: var(--farve-accent);
     }
   }
 </style>

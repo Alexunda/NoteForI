@@ -22,6 +22,7 @@ Senest gennemgået: 24. oktober 2026.
 | Hvornår | Hvad | Sider | Hvor |
 |---|---|---|---|
 | Før maj 2027 | Den første årgang går til matematik A-eksamen efter læreplanen fra 2024. Tjek, om vejledningen (november 2025, v2) eller formelsamlingen (oktober 2025, v2) har fået en ny version. | Alle matematiksider | uvm.dk |
+| Juni 2027 | Tjek, om der er en ny version af `katex`. Den er låst med vilje. Sammenlign formlerne i buildet før og efter en opdatering. Senest tjekket 15. december 2026: opdateret fra 0.19.0 til 0.19.1, og al HTML med formler var uændret. Kun versionsnummeret i stilarket var nyt. | Alle sider med formler | npmjs.com |
 | Juli 2027 | BNP og forsyningsbalancen for 2026 (NAN1) og eksporten (BBY, september) | Makroøkonomi, Globalisering og arbejdsmarked, Velfærdsstat og marked | statistikbanken.dk |
 | Juli 2027 | Verdensbankens indkomstgrænser for finansåret 2028 og UNDP's nye HDI-tal | Globalisering og udvikling | worldbank.org, hdr.undp.org |
 | August 2027 | Vejledningen til eksamensplanlægning udkommer hvert skoleår (næste gang til 2027/2028). | Eksamensguiderne | uvm.dk |
@@ -29,6 +30,7 @@ Senest gennemgået: 24. oktober 2026.
 | September 2027 | Syge- og omprøver efter matematik-læreplanen fra 2017 kan kun tages til og med sommeren 2027 (BEK nr. 711/2024, § 4). Fjern bemærkningen bagefter. | Matematik A (oversigtsside) | retsinformation.dk |
 | September 2027 | SSI's side om covid-19-vaccinen gælder varianten XFG. Tjek, om der er en ny. | Fysiologi | ssi.dk |
 | Oktober 2027 | Gennemgå alle tal med en note om, at de kan være forældede, og opdatér datoen for, hvornår de er hentet. | Alle samfundsfagssider med tal | Kilden under hvert tal |
+| December 2027 | Trap Danmark, Gyldendal og Politikens Danmarkshistorie og Gyldendals Teaterleksikon på lex.dk bliver ikke opdateret. Tjek, om lex.dk har nyere artikler om den selektive velfærdsmodel, tilpasningspolitik og berettermodellen. Senest tjekket 15. december 2026: ingen nye artikler. lex.dk: Velfærdsstat, Samarbejdspolitikken, Novellefilm og Dramaturgi forklarer dem ikke. | Velfærdsstat og marked, Danmarks udenrigspolitik, Medieanalyse og film | lex.dk |
 
 ## Ved bestemte hændelser
 
@@ -38,5 +40,3 @@ Senest gennemgået: 24. oktober 2026.
 | Før hver ny fase | Gennemgå `docs/huller.md`: Er der kommet officielle kilder eller lex.dk-artikler, der kan lukke et hul? | Siderne med huller |
 | Efter næste folketingsvalg | Valgdeltagelse og valgte kandidater (FVPCT, FV26TOT, LIGEDI0) | Vælgeradfærd, Rettigheder, pligter og ligestilling |
 | Når FN, NATO eller EU får nye medlemmer | Antallet af medlemmer (FN 193, NATO 32, EU 27) | International politik, Det politiske system i Danmark og EU |
-| Fase 5 | Trap Danmark, Gyldendal og Politikens Danmarkshistorie og Gyldendals Teaterleksikon på lex.dk bliver ikke opdateret. Tjek, om lex.dk har nyere artikler om den selektive velfærdsmodel, tilpasningspolitik og berettermodellen. | Velfærdsstat og marked, Danmarks udenrigspolitik, Medieanalyse og film |
-| Fase 5 | Tjek, om der er en ny version af `katex`. Den er låst med vilje. Tjek formlerne i buildet efter en opdatering. | Alle sider med formler |

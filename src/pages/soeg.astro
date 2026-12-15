@@ -1,0 +1,42 @@
+---
+// Søgesiden. Formularen i sidehovedet sender hertil med ?q=…. Selve
+// søgningen er en Preact-ø (src/components/soeg/Soeg.tsx), og indekset bygges
+// af Pagefind efter buildet (scripts/byg-soegning.mjs). Siden selv kommer ikke
+// i søgningen.
+import Side from '../layouts/Side.astro';
+import Soeg, { type Valg } from '../components/soeg/Soeg';
+import { FAG_IDER, FAG_NAVNE } from '../data/fag';
+import { hentEmner } from '../lib/emner';
+import { hentFagside } from '../lib/fag';
+import { SOEGETYPER, type Filternavn } from '../lib/soegning';
+import { url } from '../lib/sti';
+import '../styles/vaerktoej.css';
+import '../styles/soeg.css';
+
+// Kun de niveauer, der findes på siden, kommer i filteret
+const fagsider = await Promise.all(FAG_IDER.map((fag) => hentFagside(fag)));
+const niveauer = new Set([
+  ...(await hentEmner()).flatMap((emne) => emne.data.niveau),
+  ...fagsider.flatMap((side) => side?.data.niveauer ?? []),
+]);
+
+const valg: Record<Filternavn, Valg[]> = {
+  type: SOEGETYPER.map((t) => ({ vaerdi: t.vaerdi, navn: t.navn })),
+  fag: FAG_IDER.map((fag) => ({ vaerdi: FAG_NAVNE[fag], navn: FAG_NAVNE[fag] })),
+  niveau: [...niveauer].sort().map((niveau) => ({ vaerdi: niveau, navn: niveau })),
+};
+---
+
+<Side titel="Søg" beskrivelse="Søg i emner, eksamensguider og værktøjer.">
+  <h1>Søg</h1>
+
+  <Soeg client:only="preact" base={url('/')} valg={valg}>
+    <p slot="fallback" class="vaerktoej-henter">Henter søgningen …</p>
+  </Soeg>
+  <noscript>
+    <p class="ikke-faerdig">
+      Søgningen virker kun, når JavaScript er slået til i din browser. Du kan finde alle emner under
+      <a href={url('/fag/')}>Fag</a>.
+    </p>
+  </noscript>
+</Side>
