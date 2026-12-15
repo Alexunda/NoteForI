@@ -32,7 +32,7 @@ import {
   type Svar,
 } from '../../lib/pensum';
 import FagVisning from './FagVisning';
-import Fortryd, { type FortrydInfo } from './Fortryd';
+import Fortryd, { type FortrydInfo } from '../Fortryd';
 import { Ikon } from './Ikon';
 import Oversigt from './Oversigt';
 

@@ -1,7 +1,8 @@
 // Bjælken nederst på skærmen efter en sletning (eller en indsat liste), så
 // handlingen kan fortrydes i nogle sekunder. Den bruges i stedet for en
 // dialog, der spørger, om man er sikker. Bjælken venter, så længe man har
-// musen over den, eller den har fokus.
+// musen over den, eller den har fokus. Pensumtjeklisten og værktøjerne bruger
+// den, og stilen ligger i src/styles/fortryd.css.
 
 import { useEffect, useRef } from 'preact/hooks';
 
@@ -79,11 +80,11 @@ export default function Fortryd({ info, onFortryd, onLuk }: Props) {
 
   // Beskeden skal altid være på siden, så skærmlæsere læser den op, når den kommer
   return (
-    <div class="pensum-fortryd" role="status">
+    <div class="fortryd" role="status">
       {info && (
-        <div class="pensum-fortryd-boks" ref={boks}>
+        <div class="fortryd-boks" ref={boks}>
           <p>{info.besked}</p>
-          <button type="button" class="pensum-knap" onClick={onFortryd}>
+          <button type="button" class="fortryd-knap" onClick={onFortryd}>
             Fortryd
           </button>
         </div>

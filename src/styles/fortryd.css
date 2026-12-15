@@ -1,0 +1,66 @@
+/* Bjælken nederst på skærmen, hvor en sletning kan fortrydes
+   (src/components/Fortryd.tsx). Den ligger over bundmenuen på telefonen og
+   nederst på computeren. */
+
+.fortryd {
+  position: fixed;
+  right: var(--afstand-4);
+  bottom: calc(var(--menu-hoejde) + env(safe-area-inset-bottom) + var(--afstand-3));
+  left: var(--afstand-4);
+  z-index: 20;
+  pointer-events: none;
+}
+
+@media (min-width: 60rem) {
+  .fortryd {
+    bottom: var(--afstand-5);
+  }
+}
+
+.fortryd-boks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--afstand-3);
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: var(--afstand-2) var(--afstand-2) var(--afstand-2) var(--afstand-4);
+  border-radius: var(--radius-m);
+  background: var(--farve-tekst);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+  color: var(--farve-baggrund);
+  pointer-events: auto;
+}
+
+.fortryd-boks p {
+  margin: 0;
+}
+
+/* Knappen er mindst 44 × 44 px */
+.fortryd-knap {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--trykflade);
+  min-height: var(--trykflade);
+  padding: var(--afstand-1) var(--afstand-4);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-rund);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.fortryd-knap:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Bjælken har omvendte farver, så fokusringen skal have bjælkens tekstfarve */
+.fortryd-knap:focus-visible {
+  outline-color: var(--farve-baggrund);
+}
