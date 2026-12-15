@@ -37,6 +37,7 @@ Senest gennemgået: 24. oktober 2026.
 | Hvornår | Hvad | Sider |
 |---|---|---|
 | Når `www.dfi.dk` og `filmcentralen.dk` kan nås fra miljøet | De filmiske virkemidler er forklaret med lex.dk. Tjek, om Det Danske Filminstituts materiale kan erstatte eller supplere det, og om det kan lukke hullerne om forløbsstruktur og visuelle virkemidler (`docs/huller.md`). | Medieanalyse, Dokumentar |
+| Når `uvm.dk` svarer igen | Siden om opgaveverber har endnu ikke kemi og bioteknologi med, fordi vejledningerne ikke kunne hentes den 15. december 2026 (uvm.dk afbrød forbindelsen). Hent vejledningen til kemi A, B og C og vejledningen til bioteknologi A (begge 2025), og tilføj det, de siger om opgaveverber. Fjern så afsnittet "Andre fag" eller ret det. | Opgaveverber |
 | Før hver ny fase | Gennemgå `docs/huller.md`: Er der kommet officielle kilder eller lex.dk-artikler, der kan lukke et hul? | Siderne med huller |
 | Efter næste folketingsvalg | Valgdeltagelse og valgte kandidater (FVPCT, FV26TOT, LIGEDI0) | Vælgeradfærd, Rettigheder, pligter og ligestilling |
 | Når FN, NATO eller EU får nye medlemmer | Antallet af medlemmer (FN 193, NATO 32, EU 27) | International politik, Det politiske system i Danmark og EU |
