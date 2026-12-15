@@ -1,0 +1,149 @@
+/* Nedtællingen (src/components/nedtaelling/Nedtaelling.tsx) */
+
+.nt {
+  max-width: var(--tekstbredde);
+}
+
+.nt-overskrift {
+  margin: var(--afstand-5) 0 var(--afstand-3);
+  font-size: var(--skrift-h3);
+}
+
+.nt-formular .nt-overskrift {
+  margin-top: var(--afstand-4);
+}
+
+.nt-felter {
+  display: grid;
+  gap: var(--afstand-3);
+}
+
+@media (min-width: 36rem) {
+  .nt-felter {
+    grid-template-columns: 1fr 12rem;
+  }
+}
+
+.nt-formular-knapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afstand-2);
+  margin-top: var(--afstand-3);
+}
+
+.nt-besked {
+  margin: var(--afstand-2) 0 0;
+  color: var(--farve-tekst-svag);
+}
+
+.nt-besked:empty {
+  margin: 0;
+}
+
+.nt-tom {
+  color: var(--farve-tekst-svag);
+}
+
+.nt-liste {
+  display: grid;
+  gap: var(--afstand-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nt-eksamen {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: var(--afstand-2) var(--afstand-3);
+  align-items: center;
+  padding: var(--afstand-3);
+  border: 1px solid var(--farve-kant);
+  border-radius: var(--radius-m);
+  background: var(--farve-flade);
+}
+
+.nt-retter {
+  display: block;
+}
+
+.nt-retter .nt-formular {
+  margin: 0;
+}
+
+.nt-naeste {
+  border-color: var(--farve-accent);
+  border-width: 2px;
+}
+
+.nt-dage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.nt-tal {
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.nt-naeste .nt-tal,
+.nt-naeste .nt-tal-ord {
+  color: var(--farve-accent);
+}
+
+.nt-enhed {
+  color: var(--farve-tekst-svag);
+  font-size: var(--skrift-lille);
+}
+
+.nt-tal-ord {
+  font-weight: 700;
+}
+
+.nt-info {
+  min-width: 0;
+}
+
+.nt-navn {
+  margin: 0;
+  font-size: var(--skrift-broed);
+  overflow-wrap: anywhere;
+}
+
+.nt-dato {
+  margin: 0;
+  color: var(--farve-tekst-svag);
+}
+
+.nt-knapper {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--afstand-2);
+}
+
+@media (min-width: 36rem) {
+  .nt-eksamen {
+    grid-template-columns: 4.5rem 1fr auto;
+  }
+
+  .nt-knapper {
+    grid-column: auto;
+  }
+}
+
+.nt-overstaaet {
+  background: transparent;
+}
+
+.nt-overstaaet .nt-tal-ord {
+  color: var(--farve-tekst-svag);
+}
+
+.nt-overstaaede > .vaerktoej-knap {
+  margin-top: var(--afstand-3);
+}

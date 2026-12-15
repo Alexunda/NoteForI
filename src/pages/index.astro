@@ -52,46 +52,24 @@ import { url } from '../lib/sti';
 
 <script>
   import { erKlassetrin, klassetrinNavn } from '../data/klassetrin';
-  import { NOEGLER, gem, hent, hentJson, type Nedtaelling } from '../lib/lager';
-
-  /** Dage siden 1970 for en kalenderdato. Bruger UTC, så sommertid ikke giver fejl. */
-  function dagsnummer(aar: number, maaned: number, dag: number): number {
-    return Math.round(Date.UTC(aar, maaned - 1, dag) / 86_400_000);
-  }
+  import { NOEGLER, gem, hent, hentJson } from '../lib/lager';
+  import { datoForDag, datoTekst, laesEksamener, naesteEksamen } from '../lib/nedtaelling';
 
   function visNaesteEksamen() {
     const boks = document.querySelector<HTMLElement>('[data-naeste-eksamen]');
     const tekst = document.querySelector('[data-naeste-eksamen-tekst]');
     const detalje = document.querySelector('[data-naeste-eksamen-detalje]');
-    const data = hentJson(NOEGLER.nedtaelling) as Partial<Nedtaelling> | null;
-    if (!boks || !tekst || !detalje || !Array.isArray(data?.eksamener)) return;
+    if (!boks || !tekst || !detalje) return;
 
-    const nu = new Date();
-    const idag = dagsnummer(nu.getFullYear(), nu.getMonth() + 1, nu.getDate());
-    let naeste: { navn: string; dage: number; dato: Date } | null = null;
-
-    for (const eksamen of data.eksamener) {
-      const dele = typeof eksamen?.dato === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(eksamen.dato) : null;
-      if (!dele) continue;
-      const [aar, maaned, dag] = dele.slice(1).map(Number);
-      const dage = dagsnummer(aar, maaned, dag) - idag;
-      if (dage >= 0 && (naeste === null || dage < naeste.dage)) {
-        const navn = typeof eksamen.navn === 'string' ? eksamen.navn.trim() : '';
-        naeste = { navn, dage, dato: new Date(Date.UTC(aar, maaned - 1, dag)) };
-      }
-    }
+    const eksamener = laesEksamener(hentJson(NOEGLER.nedtaelling));
+    const naeste = naesteEksamen(eksamener, datoForDag(new Date()));
     if (!naeste) return;
 
     if (naeste.dage === 0) tekst.textContent = 'Du har eksamen i dag';
     else if (naeste.dage === 1) tekst.textContent = 'Næste eksamen er i morgen';
     else tekst.textContent = `Næste eksamen om ${naeste.dage} dage`;
 
-    const dato = new Intl.DateTimeFormat('da-DK', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      timeZone: 'UTC',
-    }).format(naeste.dato);
+    const dato = datoTekst(naeste.dato, false);
     detalje.textContent = naeste.navn ? `${naeste.navn}, ${dato}` : dato;
     boks.hidden = false;
   }
